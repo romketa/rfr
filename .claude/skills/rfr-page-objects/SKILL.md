@@ -87,6 +87,16 @@ name to search by, add them to the frontend (`role`, `aria-labelledby`, `data-te
 position. Before relying on such a locator, check in an accessibility snapshot of a full list that it matches exactly
 one element per card.
 
+**A page object knows nothing about the transport.** A page describes what the user sees and does, so it must read the
+same whether the frontend talks to the backend over GraphQL, REST or anything else. Nothing in `page` or
+`page/component` refers to the network layer: no `page.route`, `waitForResponse`, `waitForRequest`, `onRequest` or
+`onResponse`, no `APIRequestContext`, no `Request`, `Response` or `Route` types, no GraphQL operation names
+(`GetUser`, `FriendshipAction`), queries, endpoints (`/graphql`, `Config.apiUrl()`), HTTP statuses, headers or tokens,
+and no method or step named after them (`waitForGetFeed`, `checkFriendshipRequestSent`). Wait for the result the user
+sees instead: a web-first assertion on a row, a message or a counter already retries until the response has been
+rendered. A page that waits for a request breaks when the backend is split into services or the frontend changes its
+client, although nothing changed for the user. The only URLs a page holds are the ones the user navigates to (`URL`).
+
 ## Checklist before finishing
 
 - Class is `final`, no `extends`, reusable parts are components held in fields.
@@ -97,6 +107,7 @@ one element per card.
 - Each `check*` method only asserts, with Playwright assertions, and returns `this`.
 - A card or a row is located by role and unique text, its controls only inside it; no `nth()`, `first()` or `last()`.
 - No `checkThatPageLoaded`-style methods; checks assert business outcomes only.
+- Nothing about the transport: no routes, request or response waits, operation names, endpoints, statuses or tokens.
 - Every public action and check method has `@Step` with parameters, no secrets in the text; component accessors have none.
 - Test code calls only page object methods and takes its first page as a parameter; `Page` does not appear in tests.
 
