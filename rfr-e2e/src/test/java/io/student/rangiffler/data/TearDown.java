@@ -4,21 +4,21 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-final class TearDown {
+public final class TearDown {
 
   private final List<Runnable> steps = new ArrayList<>();
 
-  TearDown with(Runnable step) {
+  public TearDown with(Runnable step) {
     steps.add(step);
     return this;
   }
 
-  <T> TearDown withEach(Iterable<T> items, Consumer<? super T> step) {
+  public <T> TearDown withEach(Iterable<T> items, Consumer<? super T> step) {
     items.forEach(item -> steps.add(() -> step.accept(item)));
     return this;
   }
 
-  void run() {
+  public void run() {
     List<RuntimeException> failures = new ArrayList<>();
     for (Runnable step : steps) {
       try {
