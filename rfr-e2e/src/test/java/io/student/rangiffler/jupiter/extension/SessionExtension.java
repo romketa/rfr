@@ -70,19 +70,16 @@ public class SessionExtension implements BeforeEachCallback, AfterEachCallback,
 
   private static SessionFixture<?> fixture(Parameter parameter, int index,
       ExtensionContext context) {
+    boolean withUser = parameter.isAnnotationPresent(User.class);
+    if (withUser != (parameter.getType() == UserSession.class)) {
+      throw new ExtensionConfigurationException(
+          "Parameter " + parameter.getName() + " of " + parameter.getDeclaringExecutable().getName()
+              + " must be either @Session @User UserSession or @Session GuestSession");
+    }
     GuestSessionFixture guest = new GuestSessionFixture(
         com.microsoft.playwright.impl.junit.BrowserExtension.getOrCreateBrowser(context),
         BrowserOptions.contextOptions(), parameter.getName());
-    boolean withUser = parameter.isAnnotationPresent(User.class);
-    if (parameter.getType() == UserSession.class && withUser) {
-      return new UserSessionFixture(guest, UserExtension.user(context, index));
-    }
-    if (parameter.getType() == GuestSession.class && !withUser) {
-      return guest;
-    }
-    throw new ExtensionConfigurationException(
-        "Parameter " + parameter.getName() + " of " + parameter.getDeclaringExecutable().getName()
-            + " must be either @Session @User UserSession or @Session GuestSession");
+    return withUser ? new UserSessionFixture(guest, UserExtension.user(context, index)) : guest;
   }
 
   private static boolean isSessionParameter(Parameter parameter, ExtensionContext context) {
