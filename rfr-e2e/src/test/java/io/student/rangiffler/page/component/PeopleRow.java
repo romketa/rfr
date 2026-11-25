@@ -37,6 +37,11 @@ public final class PeopleRow {
     return click(username, PeopleAction.ACCEPT);
   }
 
+  @Step("Click Decline for {username}")
+  public PeoplePage clickDecline(String username) {
+    return click(username, PeopleAction.DECLINE);
+  }
+
   @Step("Click Cancel for {username}")
   public PeoplePage clickCancel(String username) {
     return click(username, PeopleAction.CANCEL);

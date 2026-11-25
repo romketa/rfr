@@ -4,6 +4,7 @@ public enum PeopleMessage {
 
   INVITATION_SENT("Invitation sent"),
   INVITATION_ACCEPTED("Invitation accepted"),
+  INVITATION_DECLINED("Invitation declined"),
   INVITATION_CANCELLED("Invitation cancelled"),
   FRIEND_DELETED("Friend deleted");
 
