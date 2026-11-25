@@ -6,12 +6,28 @@
 - Walking through a scenario with Playwright MCP is not running the test. Success is confirmed by a JUnit run through Gradle.
 - Test data is created and deleted by fixtures (`@User`), never by broad `DELETE`/`TRUNCATE`. A user created through the UI is
   deleted by username in `@AfterEach` (`UserRecords.delete`).
-- A JUnit extension that provides test data follows the `UserExtension` shape:
+- A JUnit extension that provides test data or a browser session follows the `UserExtension` shape:
   - `beforeEach` finds the annotated parameters of the test method, puts an `AutoCloseable` fixture into the store
     (keyed by the parameter) and only then creates the data, so the store cleans up even when creation fails;
   - `supportsParameter` only checks that the parameter has the annotation and the expected type, using the same check
-    as `beforeEach`;
+    as `beforeEach`. The only exception is `UserExtension`: its `beforeEach` also creates the user of a
+    `@User UserSession` parameter, while `supportsParameter` accepts `TestUser` alone, because the session parameter
+    is resolved by `SessionExtension`;
   - `resolveParameter` only takes the fixture from the store and returns its data; it never creates anything.
+- Only `UserExtension` creates users. Any other extension that needs the user of a parameter takes it with
+  `UserExtension.user(context, parameterIndex)` and never builds a `UserFixture` itself.
+- A separate browser window for another user is a test parameter marked with `@Session`:
+  `@Session @User(...) UserSession` is a window where the created user is already logged in, `@Session GuestSession`
+  is a window without a user, and `guest.login(testUser)` turns it into a `UserSession`. Any other combination fails
+  in `beforeEach`. A plain `@User TestUser` keeps working in the main window through the page parameters.
+- `@Session` registers `UserExtension` before `SessionExtension`; keep that order, because the session logs in with
+  the user that `UserExtension` has already created, and the store then closes the window before it deletes the user.
+- Session types live in `session`, their fixtures in `session/fixture`. Never put a test parameter type that is not a
+  page into `page`: `PagesExtension` resolves every parameter from that package, so two extensions would claim it.
+- Timeouts, tracing and the failure screenshot of any `BrowserContext` go through `ContextRecorder`, for the main
+  window and for sessions alike; do not configure or record a context anywhere else.
+- `rfr-e2e/build.gradle` compiles with `-parameters`: the trace directory and the Allure attachments of a session are
+  named after its test parameter.
 - An implementation of `SuiteExtension` is registered only globally: its class name goes into
   `src/test/resources/META-INF/services/org.junit.jupiter.api.extension.Extension` (autodetection is on in
   `junit-platform.properties`). Never register it with `@ExtendWith` or `@RegisterExtension` (the only exception is a
