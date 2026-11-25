@@ -4,6 +4,7 @@ import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.jupiter.annotation.WebTest;
 import io.student.rangiffler.page.LandingPage;
+import io.student.rangiffler.page.component.PeopleAction;
 import org.junit.jupiter.api.Test;
 
 @WebTest
@@ -22,7 +23,7 @@ public class FriendsTabTest {
     People.open(user, landingPage)
         .table()
         .row()
-        .checkActions(user.friends().getFirst().username(), "Remove");
+        .checkActions(user.friends().getFirst().username(), PeopleAction.REMOVE);
   }
 
   @Test

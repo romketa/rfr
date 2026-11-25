@@ -96,8 +96,8 @@ public final class PeoplePage {
   }
 
   @Step("Check that message '{message}' is shown")
-  public PeoplePage checkMessage(String message) {
-    assertThat(snackbar).hasText(message);
+  public PeoplePage checkMessage(PeopleMessage message) {
+    assertThat(snackbar).hasText(message.toString());
     return this;
   }
 }

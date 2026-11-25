@@ -9,6 +9,8 @@ import jakarta.inject.Inject;
 import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 
+import java.util.Arrays;
+
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
 @Singleton
@@ -27,17 +29,22 @@ public final class PeopleRow {
 
   @Step("Click Add for {username}")
   public PeoplePage clickAdd(String username) {
-    return click(username, "Add");
+    return click(username, PeopleAction.ADD);
   }
 
   @Step("Click Accept for {username}")
   public PeoplePage clickAccept(String username) {
-    return click(username, "Accept");
+    return click(username, PeopleAction.ACCEPT);
   }
 
   @Step("Click Cancel for {username}")
   public PeoplePage clickCancel(String username) {
-    return click(username, "Cancel");
+    return click(username, PeopleAction.CANCEL);
+  }
+
+  @Step("Click Remove for {username}")
+  public PeoplePage clickRemove(String username) {
+    return click(username, PeopleAction.REMOVE);
   }
 
   @Step("Check that {username} is shown")
@@ -47,8 +54,9 @@ public final class PeopleRow {
   }
 
   @Step("Check that the actions of {username} are {buttons}")
-  public PeopleRow checkActions(String username, String... buttons) {
-    assertThat(actions(username)).hasText(buttons);
+  public PeopleRow checkActions(String username, PeopleAction... buttons) {
+    assertThat(actions(username)).hasText(
+        Arrays.stream(buttons).map(PeopleAction::toString).toArray(String[]::new));
     return this;
   }
 
@@ -62,8 +70,8 @@ public final class PeopleRow {
     return rows;
   }
 
-  private PeoplePage click(String username, String button) {
-    actions(username).filter(new Locator.FilterOptions().setHasText(button)).click();
+  private PeoplePage click(String username, PeopleAction button) {
+    actions(username).filter(new Locator.FilterOptions().setHasText(button.toString())).click();
     return peoplePage.get();
   }
 

@@ -72,7 +72,7 @@ public final class LoginPage {
   @Step("Check that sign in is rejected with 'Bad credentials'")
   public LoginPage checkBadCredentialsError() {
     assertThat(page).hasURL(Pattern.compile("/login\\?error$"));
-    assertThat(errorMessage).hasText("Bad credentials");
+    assertThat(errorMessage).hasText(LoginMessage.BAD_CREDENTIALS.toString());
     return this;
   }
 }

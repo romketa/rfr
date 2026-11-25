@@ -4,6 +4,7 @@ import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.jupiter.annotation.WebTest;
 import io.student.rangiffler.page.LandingPage;
+import io.student.rangiffler.page.component.PeopleAction;
 import org.junit.jupiter.api.Test;
 
 @WebTest
@@ -25,7 +26,8 @@ public class IncomeInvitationsTabTest {
         .clickIncomeInvitationsTab()
         .table()
         .row()
-        .checkActions(user.incomeInvitations().getFirst().username(), "Accept", "Decline");
+        .checkActions(user.incomeInvitations().getFirst().username(), PeopleAction.ACCEPT,
+            PeopleAction.DECLINE);
   }
 
   @Test

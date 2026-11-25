@@ -1,11 +1,14 @@
 package io.student.rangiffler.test.web;
 
 import io.student.rangiffler.data.TestUser;
+import io.student.rangiffler.jupiter.annotation.Session;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.jupiter.annotation.WebTest;
 import io.student.rangiffler.page.LandingPage;
 import io.student.rangiffler.page.MainPage;
+import io.student.rangiffler.page.PeopleMessage;
 import io.student.rangiffler.page.PeoplePage;
+import io.student.rangiffler.session.UserSession;
 import org.junit.jupiter.api.Test;
 
 @WebTest
@@ -28,7 +31,7 @@ public class FriendsTest {
         .table()
         .row()
         .clickCancel(user.outcomeInvitations().getFirst().username())
-        .checkMessage("Invitation cancelled")
+        .checkMessage(PeopleMessage.INVITATION_CANCELLED)
         .reload()
         .clickOutcomeInvitationsTab()
         .table()
@@ -44,7 +47,7 @@ public class FriendsTest {
         .table()
         .row()
         .clickAccept(user.username())
-        .checkMessage("Invitation accepted");
+        .checkMessage(PeopleMessage.INVITATION_ACCEPTED);
     login(inviteePeople.header().clickLogout(), user)
         .sidebar()
         .clickPeople()
@@ -70,7 +73,7 @@ public class FriendsTest {
         .table()
         .row()
         .clickAccept(inviter.username())
-        .checkMessage("Invitation accepted")
+        .checkMessage(PeopleMessage.INVITATION_ACCEPTED)
         .reload()
         .table()
         .checkPeople(inviter.username());
@@ -94,10 +97,37 @@ public class FriendsTest {
         .table()
         .row()
         .clickAccept(sender.username())
-        .checkMessage("Invitation accepted")
+        .checkMessage(PeopleMessage.INVITATION_ACCEPTED)
         .reload()
         .table()
         .checkPeople(sender.username());
+  }
+
+  @Test
+  void shouldBecomeFriendsAndStopBeingFriendsWithUserInSession(LandingPage landingPage,
+      @User TestUser alice, @Session @User UserSession bob) {
+    String bobName = bob.user().username();
+    PeoplePage alicePeople = openPeople(alice, landingPage)
+        .clickAllPeopleTab()
+        .fillSearch(bobName)
+        .clickSearch()
+        .table()
+        .row()
+        .clickAdd(bobName)
+        .checkMessage(PeopleMessage.INVITATION_SENT);
+    PeoplePage bobPeople = bob.mainPage()
+        .sidebar()
+        .clickPeople()
+        .clickIncomeInvitationsTab()
+        .table()
+        .row()
+        .clickAccept(alice.username())
+        .checkMessage(PeopleMessage.INVITATION_ACCEPTED);
+    bobPeople.reload().table().checkPeople(alice.username());
+    alicePeople.reload().table().checkPeople(bobName);
+    alicePeople.table().row().clickRemove(bobName).checkMessage(PeopleMessage.FRIEND_DELETED);
+    alicePeople.reload().table().checkNoPeople();
+    bobPeople.reload().table().checkNoPeople();
   }
 
   private static PeoplePage sendInvitation(TestUser sender, TestUser receiver,
@@ -109,7 +139,7 @@ public class FriendsTest {
         .table()
         .row()
         .clickAdd(receiver.username())
-        .checkMessage("Invitation sent")
+        .checkMessage(PeopleMessage.INVITATION_SENT)
         .clickOutcomeInvitationsTab();
     people.table().checkPeople(receiver.username());
     return people;

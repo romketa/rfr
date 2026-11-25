@@ -108,7 +108,7 @@ public final class ProfilePage {
 
   @Step("Check that the profile is saved")
   public ProfilePage checkSuccessMessage() {
-    assertThat(snackbar).hasText("Your profile is successfully updated");
+    assertThat(snackbar).hasText(ProfileMessage.UPDATED.toString());
     return this;
   }
 
