@@ -4,7 +4,7 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
-import io.student.rangiffler.page.MyTravelsPage;
+import io.student.rangiffler.page.MainPage;
 import jakarta.inject.Inject;
 import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
@@ -16,25 +16,25 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 @Singleton
 public final class PhotoCard {
 
-  private final Provider<MyTravelsPage> myTravelsPage;
+  private final Provider<MainPage> mainPage;
   private final Locator cards;
 
   @Inject
-  public PhotoCard(Page page, Provider<MyTravelsPage> myTravelsPage) {
-    this.myTravelsPage = myTravelsPage;
+  public PhotoCard(Page page, Provider<MainPage> mainPage) {
+    this.mainPage = mainPage;
     this.cards = page.getByRole(AriaRole.ARTICLE);
   }
 
   @Step("Click like on the photo {description}")
-  public MyTravelsPage clickLike(String description) {
+  public MainPage clickLike(String description) {
     button(description, "like").click();
-    return myTravelsPage.get();
+    return mainPage.get();
   }
 
   @Step("Click Photo actions on the photo {description}")
-  public MyTravelsPage clickPhotoActions(String description) {
+  public MainPage clickPhotoActions(String description) {
     button(description, "Photo actions").click();
-    return myTravelsPage.get();
+    return mainPage.get();
   }
 
   @Step("Check that the photo {description} is shown")

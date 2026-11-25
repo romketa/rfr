@@ -4,7 +4,7 @@ import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.jupiter.annotation.WebTest;
 import io.student.rangiffler.page.LandingPage;
-import io.student.rangiffler.page.MyTravelsPage;
+import io.student.rangiffler.page.MainPage;
 import io.student.rangiffler.page.PeoplePage;
 import org.junit.jupiter.api.Test;
 
@@ -121,7 +121,7 @@ public class FriendsTest {
         .clickPeople();
   }
 
-  private static MyTravelsPage login(LandingPage landing, TestUser user) {
+  private static MainPage login(LandingPage landing, TestUser user) {
     return landing
         .clickLogin()
         .fillLoginForm(user.username(), user.password())

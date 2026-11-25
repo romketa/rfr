@@ -16,7 +16,7 @@ import java.util.regex.Pattern;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
 @Singleton
-public final class MyTravelsPage {
+public final class MainPage {
 
   public static final String URL = Config.frontUrl() + "/my-travels";
 
@@ -33,7 +33,7 @@ public final class MyTravelsPage {
   private final Locator resetCountryFilterButton;
 
   @Inject
-  public MyTravelsPage(Page page, Header header, Sidebar sidebar, PhotoCard photoCard) {
+  public MainPage(Page page, Header header, Sidebar sidebar, PhotoCard photoCard) {
     this.page = page;
     this.header = header;
     this.sidebar = sidebar;
@@ -53,7 +53,7 @@ public final class MyTravelsPage {
   }
 
   @Step("Open my travels page")
-  public MyTravelsPage open() {
+  public MainPage open() {
     page.navigate(URL);
     return this;
   }
@@ -71,64 +71,64 @@ public final class MyTravelsPage {
   }
 
   @Step("Click Only my travels")
-  public MyTravelsPage clickOnlyMyTravels() {
+  public MainPage clickOnlyMyTravels() {
     onlyMyTravelsButton.click();
     return this;
   }
 
   @Step("Click With friends")
-  public MyTravelsPage clickWithFriends() {
+  public MainPage clickWithFriends() {
     withFriendsButton.click();
     return this;
   }
 
   @Step("Click the visited countries counter")
-  public MyTravelsPage clickVisitedCountries() {
+  public MainPage clickVisitedCountries() {
     visitedCountriesButton.click();
     return this;
   }
 
   @Step("Select country {country} in the visited countries list")
-  public MyTravelsPage selectCountry(String country) {
+  public MainPage selectCountry(String country) {
     visitedCountriesList.getByRole(AriaRole.BUTTON,
         new Locator.GetByRoleOptions().setName(country).setExact(true)).press("Enter");
     return this;
   }
 
   @Step("Click Reset country filter")
-  public MyTravelsPage clickResetCountryFilter() {
+  public MainPage clickResetCountryFilter() {
     resetCountryFilterButton.click();
     return this;
   }
 
   @Step("Check that the user is authorized")
-  public MyTravelsPage checkAuthorized() {
+  public MainPage checkAuthorized() {
     assertThat(page).hasURL(Pattern.compile("/my-travels$"));
     header.checkAuthorized();
     return this;
   }
 
   @Step("Check that {count} photos are shown")
-  public MyTravelsPage checkPhotosCount(int count) {
+  public MainPage checkPhotosCount(int count) {
     assertThat(photoCards).hasCount(count);
     return this;
   }
 
   @Step("Check that {count} countries are visited")
-  public MyTravelsPage checkVisitedCountries(int count) {
+  public MainPage checkVisitedCountries(int count) {
     assertThat(visitedCountriesButton)
         .hasText(count + (count == 1 ? " country visited" : " countries visited"));
     return this;
   }
 
   @Step("Check that photos are filtered by country {country}")
-  public MyTravelsPage checkCountryFilter(String country) {
+  public MainPage checkCountryFilter(String country) {
     assertThat(countryFilter).hasAccessibleName("Country filter: " + country);
     return this;
   }
 
   @Step("Check that photos are not filtered by country")
-  public MyTravelsPage checkNoCountryFilter() {
+  public MainPage checkNoCountryFilter() {
     assertThat(countryFilter).isHidden();
     return this;
   }

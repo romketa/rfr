@@ -4,7 +4,7 @@ import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.jupiter.annotation.WebTest;
 import io.student.rangiffler.page.LandingPage;
-import io.student.rangiffler.page.MyTravelsPage;
+import io.student.rangiffler.page.MainPage;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -62,7 +62,7 @@ public class MyTravelsMockTest {
         .checkNoPhotoActions(FRIEND_PHOTO);
   }
 
-  private static MyTravelsPage login(TestUser user, LandingPage landingPage) {
+  private static MainPage login(TestUser user, LandingPage landingPage) {
     return landingPage
         .open()
         .clickLogin()

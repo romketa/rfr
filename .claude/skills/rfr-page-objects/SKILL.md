@@ -56,8 +56,8 @@ stand can be switched with a property or an environment variable. `open()` navig
 `@Singleton` with an `@Inject` constructor; `PagesExtension` (part of `@WebTest`) builds one injector per test around
 the Playwright `Page`, so every page exists once per test. A test declares the page it starts from as a parameter
 (`LandingPage landingPage`) instead of `Page`. A page reached by navigation is declared as a
-`private final Provider<MyTravelsPage> myTravelsPage` field and returned with `myTravelsPage.get()`: pages refer to
-each other in a circle (`LoginPage` -> `MyTravelsPage` -> `Header` -> `LandingPage` -> `LoginPage`), and a `Provider`
+`private final Provider<MainPage> mainPage` field and returned with `mainPage.get()`: pages refer to
+each other in a circle (`LoginPage` -> `MainPage` -> `Header` -> `LandingPage` -> `LoginPage`), and a `Provider`
 is how constructor injection breaks it. A component the page owns is injected directly (`Header header`). A component
 that stands for one of many elements (a table row, a photo card) is a singleton too, so it keeps no username or
 description: every method takes that value as its first parameter (`row().clickAccept(username)`,
@@ -66,7 +66,7 @@ description: every method takes that value as its first parameter (`row().clickA
 **The constructor only assigns fields.** It takes `Page` and the injected pages, providers and components, and its
 body is `this.page = page` plus the initialisation of the `private final` fields. It never navigates, waits, asserts or
 changes browser settings, because Guice creates a page object before the test has opened that page (`clickSignIn()`
-returns `MyTravelsPage` before the redirect finishes) and because a constructor with side effects cannot be chained
+returns `MainPage` before the redirect finishes) and because a constructor with side effects cannot be chained
 or reported as a step. Opening belongs to `open()`.
 
 **Locators are `private final` fields initialised in the constructor**, named after what the user sees

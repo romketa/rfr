@@ -23,12 +23,12 @@ public final class LoginPage {
   private final Locator passwordInput;
   private final Locator submitButton;
   private final Locator errorMessage;
-  private final Provider<MyTravelsPage> myTravelsPage;
+  private final Provider<MainPage> mainPage;
 
   @Inject
-  public LoginPage(Page page, Provider<MyTravelsPage> myTravelsPage) {
+  public LoginPage(Page page, Provider<MainPage> mainPage) {
     this.page = page;
-    this.myTravelsPage = myTravelsPage;
+    this.mainPage = mainPage;
     this.usernameInput = page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Username"));
     // The Thymeleaf label wraps the "Show password" button, so the field has no clean accessible name
     this.passwordInput = page.locator("input[name='password']");
@@ -51,13 +51,13 @@ public final class LoginPage {
   }
 
   @Step("Click Sign in")
-  public MyTravelsPage clickSignIn() {
+  public MainPage clickSignIn() {
     submitButton.click();
-    return myTravelsPage.get();
+    return mainPage.get();
   }
 
   /**
-   * Rejected credentials keep the user on the login page, so the chain continues here instead of on MyTravelsPage.
+   * Rejected credentials keep the user on the login page, so the chain continues here instead of on MainPage.
    */
   @Step("Click Sign in expecting an error")
   public LoginPage clickSignInExpectingError() {
