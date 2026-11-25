@@ -57,6 +57,10 @@ def commit = providers.exec {
     ignoreExitValue = true
 }.standardOutput.asText.map { it.trim().isEmpty() ? 'unknown' : it.trim() }
 
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs.add('-parameters')
+}
+
 tasks.withType(Test).configureEach {
     useJUnitPlatform {
         excludeTags 'engine-kit'
