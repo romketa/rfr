@@ -3,6 +3,13 @@
 - No comments or Javadoc in `rfr-e2e` code (Java, Gradle, SQL, properties): names and `@Step` carry the meaning.
 - New classes go into the existing packages.
 - Tests log in only through the UI; never inject tokens into localStorage.
+- Every text of the UI that a test or a page object checks (notifications, error and success messages, button labels
+  compared in a check) is an enum constant next to its page: `PeopleMessage`, `LoginMessage`, `RegisterMessage`,
+  `ProfileMessage`, `PeopleAction`. A test never passes such a text as a string literal, and a page method never
+  compares against one: the method takes the enum (`checkMessage(PeopleMessage.INVITATION_SENT)`) or uses its constant
+  inside. The enum returns the text from `toString()`, so the Allure step still shows what the user sees. Two kinds of
+  strings stay literals: the accessible names and texts inside locators, and the values a test generates or types
+  itself (usernames, search queries, profile fields).
 - Walking through a scenario with Playwright MCP is not running the test. Success is confirmed by a JUnit run through Gradle.
 - Test data is created and deleted by fixtures (`@User`), never by broad `DELETE`/`TRUNCATE`. A user created through the UI is
   deleted by username in `@AfterEach` (`UserRecords.delete`).
