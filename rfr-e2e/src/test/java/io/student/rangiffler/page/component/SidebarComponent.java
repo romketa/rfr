@@ -10,13 +10,13 @@ import jakarta.inject.Singleton;
 import io.student.rangiffler.page.PeoplePage;
 
 @Singleton
-public final class Sidebar {
+public final class SidebarComponent {
 
   private final Provider<PeoplePage> peoplePage;
   private final Locator peopleLink;
 
   @Inject
-  public Sidebar(Page page, Provider<PeoplePage> peoplePage) {
+  public SidebarComponent(Page page, Provider<PeoplePage> peoplePage) {
     this.peoplePage = peoplePage;
     Locator root = page.getByTestId("sidebar");
     this.peopleLink = root.getByRole(AriaRole.LINK,

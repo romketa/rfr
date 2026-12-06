@@ -36,7 +36,7 @@ public final class ExampleComponent {
   }
 
   @Step("Check that header is shown for an authorized user")
-  public ExampleComponent checkAuthorized() {
+  public ExampleComponent checkThatAuthorized() {
     assertThat(logoutButton).isVisible();
     return this;
   }

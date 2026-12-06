@@ -16,7 +16,7 @@ public class IncomeInvitationsTabTest {
     PeopleLogin.open(user, landingPage)
         .clickIncomeInvitationsTab()
         .table()
-        .checkPeople(user.incomeInvitations().getFirst().username());
+        .checkThatPeople(user.incomeInvitations().getFirst().username());
   }
 
   @Test
@@ -26,7 +26,7 @@ public class IncomeInvitationsTabTest {
         .clickIncomeInvitationsTab()
         .table()
         .row()
-        .checkActions(user.incomeInvitations().getFirst().username(), PeopleAction.ACCEPT,
+        .checkThatActions(user.incomeInvitations().getFirst().username(), PeopleAction.ACCEPT,
             PeopleAction.DECLINE);
   }
 
@@ -35,6 +35,6 @@ public class IncomeInvitationsTabTest {
     PeopleLogin.open(user, landingPage)
         .clickIncomeInvitationsTab()
         .table()
-        .checkNoPeople();
+        .checkThatEmpty();
   }
 }

@@ -14,13 +14,13 @@ import java.util.regex.Pattern;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
 @Singleton
-public final class PhotoCard {
+public final class PhotoCardComponent {
 
   private final Provider<MainPage> mainPage;
   private final Locator cards;
 
   @Inject
-  public PhotoCard(Page page, Provider<MainPage> mainPage) {
+  public PhotoCardComponent(Page page, Provider<MainPage> mainPage) {
     this.mainPage = mainPage;
     this.cards = page.getByRole(AriaRole.ARTICLE);
   }
@@ -38,31 +38,31 @@ public final class PhotoCard {
   }
 
   @Step("Check that the photo {description} is shown")
-  public PhotoCard checkShown(String description) {
+  public PhotoCardComponent checkThatShown(String description) {
     assertThat(root(description)).isVisible();
     return this;
   }
 
   @Step("Check that the photo {description} is taken in {country}")
-  public PhotoCard checkCountry(String description, String country) {
+  public PhotoCardComponent checkThatCountry(String description, String country) {
     assertThat(root(description)).hasAccessibleName(country + " " + description);
     return this;
   }
 
   @Step("Check that the photo {description} offers Photo actions")
-  public PhotoCard checkPhotoActions(String description) {
+  public PhotoCardComponent checkThatPhotoActions(String description) {
     assertThat(button(description, "Photo actions")).isVisible();
     return this;
   }
 
   @Step("Check that the photo {description} offers no Photo actions")
-  public PhotoCard checkNoPhotoActions(String description) {
+  public PhotoCardComponent checkThatNoPhotoActions(String description) {
     assertThat(button(description, "Photo actions")).isHidden();
     return this;
   }
 
   @Step("Check that the photo {description} has {total} likes")
-  public PhotoCard checkLikes(String description, int total) {
+  public PhotoCardComponent checkThatLikes(String description, int total) {
     assertThat(root(description).getByText(Pattern.compile("^\\d+ likes?$")))
         .hasText(total + (total == 1 ? " like" : " likes"));
     return this;

@@ -7,9 +7,9 @@ import io.qameta.allure.Step;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import io.student.rangiffler.config.Config;
-import io.student.rangiffler.page.component.Header;
-import io.student.rangiffler.page.component.PhotoCard;
-import io.student.rangiffler.page.component.Sidebar;
+import io.student.rangiffler.page.component.HeaderComponent;
+import io.student.rangiffler.page.component.PhotoCardComponent;
+import io.student.rangiffler.page.component.SidebarComponent;
 
 import java.util.regex.Pattern;
 
@@ -21,9 +21,9 @@ public final class MainPage {
   public static final String URL = Config.frontUrl() + "/my-travels";
 
   private final Page page;
-  private final Header header;
-  private final Sidebar sidebar;
-  private final PhotoCard photoCard;
+  private final HeaderComponent header;
+  private final SidebarComponent sidebar;
+  private final PhotoCardComponent photoCard;
   private final Locator photoCards;
   private final Locator onlyMyTravelsButton;
   private final Locator withFriendsButton;
@@ -33,7 +33,8 @@ public final class MainPage {
   private final Locator resetCountryFilterButton;
 
   @Inject
-  public MainPage(Page page, Header header, Sidebar sidebar, PhotoCard photoCard) {
+  public MainPage(Page page, HeaderComponent header, SidebarComponent sidebar,
+      PhotoCardComponent photoCard) {
     this.page = page;
     this.header = header;
     this.sidebar = sidebar;
@@ -58,15 +59,15 @@ public final class MainPage {
     return this;
   }
 
-  public Header header() {
+  public HeaderComponent header() {
     return header;
   }
 
-  public Sidebar sidebar() {
+  public SidebarComponent sidebar() {
     return sidebar;
   }
 
-  public PhotoCard photo() {
+  public PhotoCardComponent photo() {
     return photoCard;
   }
 
@@ -102,33 +103,33 @@ public final class MainPage {
   }
 
   @Step("Check that the user is authorized")
-  public MainPage checkAuthorized() {
+  public MainPage checkThatAuthorized() {
     assertThat(page).hasURL(Pattern.compile("/my-travels$"));
-    header.checkAuthorized();
+    header.checkThatAuthorized();
     return this;
   }
 
   @Step("Check that {count} photos are shown")
-  public MainPage checkPhotosCount(int count) {
+  public MainPage checkThatPhotosCount(int count) {
     assertThat(photoCards).hasCount(count);
     return this;
   }
 
   @Step("Check that {count} countries are visited")
-  public MainPage checkVisitedCountries(int count) {
+  public MainPage checkThatVisitedCountries(int count) {
     assertThat(visitedCountriesButton)
         .hasText(count + (count == 1 ? " country visited" : " countries visited"));
     return this;
   }
 
   @Step("Check that photos are filtered by country {country}")
-  public MainPage checkCountryFilter(String country) {
+  public MainPage checkThatCountryFilter(String country) {
     assertThat(countryFilter).hasAccessibleName("Country filter: " + country);
     return this;
   }
 
   @Step("Check that photos are not filtered by country")
-  public MainPage checkNoCountryFilter() {
+  public MainPage checkThatNoCountryFilter() {
     assertThat(countryFilter).isHidden();
     return this;
   }

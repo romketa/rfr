@@ -26,17 +26,17 @@ public class FriendshipActionsTest {
         .table()
         .row()
         .clickAdd(bobName)
-        .checkMessage(Notification.INVITATION_SENT)
+        .checkThatMessage(Notification.INVITATION_SENT)
         .reload()
         .clickOutcomeInvitationsTab()
         .table()
-        .checkPeople(bobName);
+        .checkThatPeople(bobName);
     bob.mainPage()
         .sidebar()
         .clickPeople()
         .clickIncomeInvitationsTab()
         .table()
-        .checkPeople(alice.username());
+        .checkThatPeople(alice.username());
   }
 
   @Test
@@ -51,12 +51,12 @@ public class FriendshipActionsTest {
         .table()
         .row()
         .clickAccept(alice.username())
-        .checkMessage(Notification.INVITATION_ACCEPTED)
+        .checkThatMessage(Notification.INVITATION_ACCEPTED)
         .reload()
         .table()
-        .checkPeople(alice.username());
-    alicePeople.reload().table().checkPeople(bob.user().username());
-    alicePeople.clickOutcomeInvitationsTab().table().checkNoPeople();
+        .checkThatPeople(alice.username());
+    alicePeople.reload().table().checkThatPeople(bob.user().username());
+    alicePeople.clickOutcomeInvitationsTab().table().checkThatEmpty();
   }
 
   @Test
@@ -71,12 +71,12 @@ public class FriendshipActionsTest {
         .table()
         .row()
         .clickDecline(alice.username())
-        .checkMessage(Notification.INVITATION_DECLINED)
+        .checkThatMessage(Notification.INVITATION_DECLINED)
         .reload();
-    bobPeople.table().checkNoPeople();
-    bobPeople.clickIncomeInvitationsTab().table().checkNoPeople();
-    alicePeople.reload().table().checkNoPeople();
-    alicePeople.clickOutcomeInvitationsTab().table().checkNoPeople();
+    bobPeople.table().checkThatEmpty();
+    bobPeople.clickIncomeInvitationsTab().table().checkThatEmpty();
+    alicePeople.reload().table().checkThatEmpty();
+    alicePeople.clickOutcomeInvitationsTab().table().checkThatEmpty();
   }
 
   @Test
@@ -90,11 +90,11 @@ public class FriendshipActionsTest {
         .table()
         .row()
         .clickRemove(alice.username())
-        .checkMessage(Notification.FRIEND_DELETED)
+        .checkThatMessage(Notification.FRIEND_DELETED)
         .reload()
         .table()
-        .checkNoPeople();
-    alicePeople.reload().table().checkNoPeople();
+        .checkThatEmpty();
+    alicePeople.reload().table().checkThatEmpty();
   }
 
   @Test
@@ -105,11 +105,11 @@ public class FriendshipActionsTest {
         .table()
         .row()
         .clickRemove(bob.user().username())
-        .checkMessage(Notification.FRIEND_DELETED)
+        .checkThatMessage(Notification.FRIEND_DELETED)
         .reload()
         .table()
-        .checkNoPeople();
-    bobPeople.reload().table().checkNoPeople();
+        .checkThatEmpty();
+    bobPeople.reload().table().checkThatEmpty();
   }
 
   @Test
@@ -123,10 +123,10 @@ public class FriendshipActionsTest {
         .table()
         .row()
         .clickCancel(invitee.username())
-        .checkMessage(Notification.INVITATION_CANCELLED);
+        .checkThatMessage(Notification.INVITATION_CANCELLED);
     PeopleLogin.open(invitee, landingPage)
         .clickIncomeInvitationsTab()
         .table()
-        .checkNoPeople();
+        .checkThatEmpty();
   }
 }

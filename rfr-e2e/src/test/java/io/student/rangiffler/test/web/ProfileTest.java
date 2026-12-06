@@ -27,9 +27,9 @@ public class ProfileTest {
     openProfile(user, landingPage)
         .fillFirstname("Ivan")
         .clickSave()
-        .checkSuccessMessage()
+        .checkThatSuccessMessage()
         .reload()
-        .checkFirstname("Ivan");
+        .checkThatFirstname("Ivan");
   }
 
   @Test
@@ -37,9 +37,9 @@ public class ProfileTest {
     openProfile(user, landingPage)
         .fillSurname("Petrov")
         .clickSave()
-        .checkSuccessMessage()
+        .checkThatSuccessMessage()
         .reload()
-        .checkSurname("Petrov");
+        .checkThatSurname("Petrov");
   }
 
   @Test
@@ -47,9 +47,9 @@ public class ProfileTest {
     openProfile(user, landingPage)
         .selectLocation("Canada")
         .clickSave()
-        .checkSuccessMessage()
+        .checkThatSuccessMessage()
         .reload()
-        .checkLocation("Canada");
+        .checkThatLocation("Canada");
   }
 
   @Test
@@ -57,9 +57,9 @@ public class ProfileTest {
     openProfile(user, landingPage)
         .uploadAvatar(AVATAR)
         .clickSave()
-        .checkSuccessMessage()
+        .checkThatSuccessMessage()
         .reload()
-        .checkAvatar(AVATAR);
+        .checkThatAvatar(AVATAR);
   }
 
   @Test
@@ -67,9 +67,9 @@ public class ProfileTest {
       @User(firstname = "Ivan", surname = "Petrov", country = "ca") TestUser user,
       LandingPage landingPage) {
     openProfile(user, landingPage)
-        .checkFirstname("Ivan")
-        .checkSurname("Petrov")
-        .checkLocation("Canada");
+        .checkThatFirstname("Ivan")
+        .checkThatSurname("Petrov")
+        .checkThatLocation("Canada");
   }
 
   @Test
@@ -80,10 +80,10 @@ public class ProfileTest {
         .selectLocation("Canada")
         .uploadAvatar(AVATAR)
         .clickReset()
-        .checkFirstname("")
-        .checkSurname("")
-        .checkLocation(DEFAULT_LOCATION)
-        .checkNoAvatar();
+        .checkThatFirstname("")
+        .checkThatSurname("")
+        .checkThatLocation(DEFAULT_LOCATION)
+        .checkThatNoAvatar();
   }
 
   @Test
@@ -92,12 +92,12 @@ public class ProfileTest {
         .fillFirstname("Ivan")
         .selectLocation("Canada")
         .clickSave()
-        .checkSuccessMessage()
+        .checkThatSuccessMessage()
         .fillFirstname("Fedor")
         .selectLocation("France")
         .clickReset()
-        .checkFirstname("Ivan")
-        .checkLocation("Canada");
+        .checkThatFirstname("Ivan")
+        .checkThatLocation("Canada");
   }
 
   private static ProfilePage openProfile(TestUser user, LandingPage landingPage) {

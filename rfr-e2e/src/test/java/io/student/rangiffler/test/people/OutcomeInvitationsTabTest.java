@@ -16,7 +16,7 @@ public class OutcomeInvitationsTabTest {
     PeopleLogin.open(user, landingPage)
         .clickOutcomeInvitationsTab()
         .table()
-        .checkPeople(user.outcomeInvitations().getFirst().username());
+        .checkThatPeople(user.outcomeInvitations().getFirst().username());
   }
 
   @Test
@@ -27,8 +27,8 @@ public class OutcomeInvitationsTabTest {
         .clickOutcomeInvitationsTab()
         .table()
         .row()
-        .checkWaiting(invitee)
-        .checkActions(invitee, PeopleAction.CANCEL);
+        .checkThatWaiting(invitee)
+        .checkThatActions(invitee, PeopleAction.CANCEL);
   }
 
   @Test
@@ -36,6 +36,6 @@ public class OutcomeInvitationsTabTest {
     PeopleLogin.open(user, landingPage)
         .clickOutcomeInvitationsTab()
         .table()
-        .checkNoPeople();
+        .checkThatEmpty();
   }
 }

@@ -17,7 +17,7 @@ public class LoginNegativeTest {
         .clickLogin()
         .fillLoginForm(user.username(), user.password() + "-wrong")
         .clickSignInExpectingError()
-        .checkBadCredentialsError();
+        .checkThatBadCredentialsError();
   }
 
   @Test
@@ -27,6 +27,6 @@ public class LoginNegativeTest {
         .clickLogin()
         .fillLoginForm(DataUtils.randomUsername(), DataUtils.randomPassword())
         .clickSignInExpectingError()
-        .checkBadCredentialsError();
+        .checkThatBadCredentialsError();
   }
 }

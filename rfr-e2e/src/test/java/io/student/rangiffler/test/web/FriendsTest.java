@@ -17,7 +17,7 @@ public class FriendsTest {
     PeopleLogin.open(user.outcomeInvitations().getFirst(), landingPage)
         .clickIncomeInvitationsTab()
         .table()
-        .checkPeople(user.username());
+        .checkThatPeople(user.username());
   }
 
   @Test
@@ -28,11 +28,11 @@ public class FriendsTest {
         .table()
         .row()
         .clickCancel(user.outcomeInvitations().getFirst().username())
-        .checkMessage(Notification.INVITATION_CANCELLED)
+        .checkThatMessage(Notification.INVITATION_CANCELLED)
         .reload()
         .clickOutcomeInvitationsTab()
         .table()
-        .checkPeople();
+        .checkThatPeople();
   }
 
   @Test
@@ -41,7 +41,7 @@ public class FriendsTest {
     PeopleLogin.open(user.incomeInvitations().getFirst(), landingPage)
         .clickOutcomeInvitationsTab()
         .table()
-        .checkPeople(user.username());
+        .checkThatPeople(user.username());
   }
 
   @Test
@@ -53,9 +53,9 @@ public class FriendsTest {
         .table()
         .row()
         .clickAccept(inviter.username())
-        .checkMessage(Notification.INVITATION_ACCEPTED)
+        .checkThatMessage(Notification.INVITATION_ACCEPTED)
         .reload()
         .table()
-        .checkPeople(inviter.username());
+        .checkThatPeople(inviter.username());
   }
 }

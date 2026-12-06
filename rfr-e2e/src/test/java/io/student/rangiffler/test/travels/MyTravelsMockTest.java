@@ -25,14 +25,14 @@ public class MyTravelsMockTest {
   @DisplayName("Переключатель меняет число карточек и счетчик стран на mock-ленте")
   void shouldChangePhotosAndCountriesWhenToggled(@User TestUser user, LandingPage landingPage) {
     login(user, landingPage)
-        .checkPhotosCount(OWN_PHOTOS)
-        .checkVisitedCountries(OWN_COUNTRIES)
+        .checkThatPhotosCount(OWN_PHOTOS)
+        .checkThatVisitedCountries(OWN_COUNTRIES)
         .clickWithFriends()
-        .checkPhotosCount(PHOTOS_WITH_FRIENDS)
-        .checkVisitedCountries(COUNTRIES_WITH_FRIENDS)
+        .checkThatPhotosCount(PHOTOS_WITH_FRIENDS)
+        .checkThatVisitedCountries(COUNTRIES_WITH_FRIENDS)
         .clickOnlyMyTravels()
-        .checkPhotosCount(OWN_PHOTOS)
-        .checkVisitedCountries(OWN_COUNTRIES);
+        .checkThatPhotosCount(OWN_PHOTOS)
+        .checkThatVisitedCountries(OWN_COUNTRIES);
   }
 
   @Test
@@ -40,14 +40,14 @@ public class MyTravelsMockTest {
   void shouldFilterPhotosByCountryAndReset(@User TestUser user, LandingPage landingPage) {
     login(user, landingPage)
         .clickWithFriends()
-        .checkPhotosCount(PHOTOS_WITH_FRIENDS)
+        .checkThatPhotosCount(PHOTOS_WITH_FRIENDS)
         .clickVisitedCountries()
         .selectCountry(FRIEND_PHOTO_COUNTRY)
-        .checkCountryFilter(FRIEND_PHOTO_COUNTRY)
-        .checkPhotosCount(FRIEND_PHOTO_COUNTRY_PHOTOS)
+        .checkThatCountryFilter(FRIEND_PHOTO_COUNTRY)
+        .checkThatPhotosCount(FRIEND_PHOTO_COUNTRY_PHOTOS)
         .clickResetCountryFilter()
-        .checkNoCountryFilter()
-        .checkPhotosCount(PHOTOS_WITH_FRIENDS);
+        .checkThatNoCountryFilter()
+        .checkThatPhotosCount(PHOTOS_WITH_FRIENDS);
   }
 
   @Test
@@ -55,11 +55,11 @@ public class MyTravelsMockTest {
   void shouldOfferPhotoActionsOnlyForOwnPhotos(@User TestUser user, LandingPage landingPage) {
     login(user, landingPage)
         .clickWithFriends()
-        .checkPhotosCount(PHOTOS_WITH_FRIENDS)
+        .checkThatPhotosCount(PHOTOS_WITH_FRIENDS)
         .photo()
-        .checkPhotoActions(OWN_PHOTO)
-        .checkCountry(FRIEND_PHOTO, FRIEND_PHOTO_COUNTRY)
-        .checkNoPhotoActions(FRIEND_PHOTO);
+        .checkThatPhotoActions(OWN_PHOTO)
+        .checkThatCountry(FRIEND_PHOTO, FRIEND_PHOTO_COUNTRY)
+        .checkThatNoPhotoActions(FRIEND_PHOTO);
   }
 
   private static MainPage login(TestUser user, LandingPage landingPage) {

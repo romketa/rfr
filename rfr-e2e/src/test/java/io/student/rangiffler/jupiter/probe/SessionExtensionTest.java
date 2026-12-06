@@ -263,7 +263,7 @@ class SessionExtensionTest {
     @Test
     void shouldPublishSessionUser(@Session @User UserSession bob, Browser browser,
         TestReporter reporter) {
-      bob.mainPage().checkAuthorized();
+      bob.mainPage().checkThatAuthorized();
       reporter.publishEntry(windows(browser));
       reporter.publishEntry(Map.of(
           "username", bob.user().username(),
@@ -330,7 +330,7 @@ class SessionExtensionTest {
     void shouldPublishUserOfLoggedInGuest(@User TestUser alice, @Session GuestSession guest,
         TestReporter reporter) {
       UserSession session = guest.login(alice);
-      session.mainPage().checkAuthorized();
+      session.mainPage().checkThatAuthorized();
       reporter.publishEntry(Map.of(
           "loggedIn", alice.username(),
           "sessionUser", session.user().username()));
@@ -348,7 +348,7 @@ class SessionExtensionTest {
           "first", bob.user().username(),
           "second", carol.user().username()));
       bob.mainPage().header().clickLogout();
-      carol.mainPage().open().checkAuthorized();
+      carol.mainPage().open().checkThatAuthorized();
     }
 
     @AfterAll
@@ -362,7 +362,7 @@ class SessionExtensionTest {
 
     @Test
     void shouldPublishSessionUser(@User @Session UserSession bob, TestReporter reporter) {
-      bob.mainPage().checkAuthorized();
+      bob.mainPage().checkThatAuthorized();
       reporter.publishEntry("username", bob.user().username());
     }
   }

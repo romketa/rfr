@@ -25,6 +25,6 @@ public final class GuestSession {
         .clickLogin()
         .fillLoginForm(user.username(), user.password())
         .clickSignIn()
-        .checkAuthorized());
+        .checkThatAuthorized());
   }
 }

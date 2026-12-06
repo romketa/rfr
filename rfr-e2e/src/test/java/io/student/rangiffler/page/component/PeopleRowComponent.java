@@ -14,14 +14,14 @@ import java.util.Arrays;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
 @Singleton
-public final class PeopleRow {
+public final class PeopleRowComponent {
 
   private final Page page;
   private final Provider<PeoplePage> peoplePage;
   private final Locator rows;
 
   @Inject
-  public PeopleRow(Page page, Provider<PeoplePage> peoplePage) {
+  public PeopleRowComponent(Page page, Provider<PeoplePage> peoplePage) {
     this.page = page;
     this.peoplePage = peoplePage;
     this.rows = page.getByRole(AriaRole.TABPANEL).getByTestId("people-row");
@@ -53,20 +53,20 @@ public final class PeopleRow {
   }
 
   @Step("Check that {username} is shown")
-  public PeopleRow checkShown(String username) {
+  public PeopleRowComponent checkThatShown(String username) {
     assertThat(root(username)).isVisible();
     return this;
   }
 
   @Step("Check that the actions of {username} are {buttons}")
-  public PeopleRow checkActions(String username, PeopleAction... buttons) {
+  public PeopleRowComponent checkThatActions(String username, PeopleAction... buttons) {
     assertThat(actions(username)).hasText(
         Arrays.stream(buttons).map(PeopleAction::toString).toArray(String[]::new));
     return this;
   }
 
   @Step("Check that {username} is marked as waiting")
-  public PeopleRow checkWaiting(String username) {
+  public PeopleRowComponent checkThatWaiting(String username) {
     assertThat(root(username).getByText("Waiting...")).isVisible();
     return this;
   }

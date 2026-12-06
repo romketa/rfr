@@ -15,7 +15,7 @@ public class FriendsTabTest {
       LandingPage landingPage) {
     PeopleLogin.open(user, landingPage)
         .table()
-        .checkPeople(user.friends().getFirst().username());
+        .checkThatPeople(user.friends().getFirst().username());
   }
 
   @Test
@@ -23,13 +23,13 @@ public class FriendsTabTest {
     PeopleLogin.open(user, landingPage)
         .table()
         .row()
-        .checkActions(user.friends().getFirst().username(), PeopleAction.REMOVE);
+        .checkThatActions(user.friends().getFirst().username(), PeopleAction.REMOVE);
   }
 
   @Test
   void shouldShowEmptyStateWithoutFriends(@User TestUser user, LandingPage landingPage) {
     PeopleLogin.open(user, landingPage)
         .table()
-        .checkNoPeople();
+        .checkThatEmpty();
   }
 }

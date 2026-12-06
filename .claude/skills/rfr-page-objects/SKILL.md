@@ -13,6 +13,8 @@ Copy the structure from the templates instead of inventing one:
 - `templates/ExamplePage.java` is a full page: URL constant, locators, `open`, action methods, check methods.
 - `templates/ExampleComponent.java` is a reusable fragment (header, table row, dialog) that pages compose.
 
+A component class is named with the `Component` suffix (`HeaderComponent`, `PeopleRowComponent`).
+
 ## Rules and why they exist
 
 **`final` classes, composition instead of inheritance.** A page is a leaf: nothing extends it, so declare it
@@ -23,7 +25,7 @@ reuse explicit and testable on its own.
 
 **One user action is one method.** An action is what the user does in one go on the page: fill a form, click a
 button, follow a link, pick a value. So a page has `fillLoginForm(username, password)`, `clickSignIn()`,
-`clickRegister()`, and a test chains them: `.fillRegistrationForm(u, p).clickSignUp().checkSuccessMessage()`. Two
+`clickRegister()`, and a test chains them: `.fillRegistrationForm(u, p).clickSignUp().checkThatSuccessMessage()`. Two
 granularities are wrong. Finer (`setUsername`, `setPassword`) moves the form logic into the test and floods the
 report. Coarser (`register(u, p)` that fills and submits) hides the click inside the fill, so a failure report says
 "register" instead of which action broke, and the test cannot assert anything between the two (a validation message
@@ -31,7 +33,7 @@ before submit, a disabled button). A whole form is still one action because the 
 only make sense together. Action methods return the page the user lands on (`this` or a new page object) so tests read
 as a chain; name them by the verb and the control: `fill<Form>Form`, `click<Button>`, `select<Field>`.
 
-**Check methods contain only checks.** A method whose name starts with `check` asserts and returns `this`; it never
+**Check methods contain only checks.** A method whose name starts with `checkThat` asserts and returns `this`; it never
 clicks, fills, navigates or waits for something else to happen. Mixing an action into a check makes the Allure step
 lie about what failed. Use Playwright assertions (`PlaywrightAssertions.assertThat(locator).isVisible()`,
 `hasText`, `hasURL`...) because they retry until the timeout from `Config.actionTimeoutMs()` and so absorb rendering
@@ -41,7 +43,7 @@ delays; use JUnit assertions only for state Playwright cannot assert on (for exa
 **No "page loaded" checks.** Do not write `checkThatPageLoaded`, `waitForLoad` or similar methods. Playwright actions
 wait for their target to be actionable and web-first assertions retry until the timeout, so the first real action or
 check on a page already waits for it; a separate readiness check adds a step that asserts nothing the test is about and
-doubles the wait on failure. Every `check*` method asserts a business outcome (a message, a value, a row, a URL).
+doubles the wait on failure. Every `checkThat*` method asserts a business outcome (a message, a value, a row, a URL).
 
 **Every public action and check method has `@Step` with its parameters in the text.** Allure is the only place where a
 failed run is read, so each step names what it did and with what: `@Step("Register user {username}")`,
@@ -57,11 +59,11 @@ stand can be switched with a property or an environment variable. `open()` navig
 the Playwright `Page`, so every page exists once per test. A test declares the page it starts from as a parameter
 (`LandingPage landingPage`) instead of `Page`. A page reached by navigation is declared as a
 `private final Provider<MainPage> mainPage` field and returned with `mainPage.get()`: pages refer to
-each other in a circle (`LoginPage` -> `MainPage` -> `Header` -> `LandingPage` -> `LoginPage`), and a `Provider`
-is how constructor injection breaks it. A component the page owns is injected directly (`Header header`). A component
+each other in a circle (`LoginPage` -> `MainPage` -> `HeaderComponent` -> `LandingPage` -> `LoginPage`), and a `Provider`
+is how constructor injection breaks it. A component the page owns is injected directly (`HeaderComponent header`). A component
 that stands for one of many elements (a table row, a photo card) is a singleton too, so it keeps no username or
 description: every method takes that value as its first parameter (`row().clickAccept(username)`,
-`photo().checkLikes(description, 1)`) and builds the element locator from it in a private method.
+`photo().checkThatLikes(description, 1)`) and builds the element locator from it in a private method.
 
 **The constructor only assigns fields.** It takes `Page` and the injected pages, providers and components, and its
 body is `this.page = page` plus the initialisation of the `private final` fields. It never navigates, waits, asserts or
@@ -92,7 +94,7 @@ same whether the frontend talks to the backend over GraphQL, REST or anything el
 `page/component` refers to the network layer: no `page.route`, `waitForResponse`, `waitForRequest`, `onRequest` or
 `onResponse`, no `APIRequestContext`, no `Request`, `Response` or `Route` types, no GraphQL operation names
 (`GetUser`, `FriendshipAction`), queries, endpoints (`/graphql`, `Config.apiUrl()`), HTTP statuses, headers or tokens,
-and no method or step named after them (`waitForGetFeed`, `checkFriendshipRequestSent`). Wait for the result the user
+and no method or step named after them (`waitForGetFeed`, `checkThatFriendshipRequestSent`). Wait for the result the user
 sees instead: a web-first assertion on a row, a message or a counter already retries until the response has been
 rendered. A page that waits for a request breaks when the backend is split into services or the frontend changes its
 client, although nothing changed for the user. The only URLs a page holds are the ones the user navigates to (`URL`).
@@ -104,7 +106,7 @@ client, although nothing changed for the user. The only URLs a page holds are th
 - No `new` on a page or a component anywhere: other pages are `Provider<SomePage>` fields, components are injected.
 - `public static final String URL` present, `open()` uses it.
 - Each action method is one user action (fill a form, click a control) and returns a page object.
-- Each `check*` method only asserts, with Playwright assertions, and returns `this`.
+- Each `checkThat*` method only asserts, with Playwright assertions, and returns `this`.
 - A card or a row is located by role and unique text, its controls only inside it; no `nth()`, `first()` or `last()`.
 - No `checkThatPageLoaded`-style methods; checks assert business outcomes only.
 - Nothing about the transport: no routes, request or response waits, operation names, endpoints, statuses or tokens.
@@ -119,5 +121,5 @@ landingPage
     .clickRegister()
     .fillRegistrationForm(username, password)
     .clickSignUp()
-    .checkSuccessMessage();
+    .checkThatSuccessMessage();
 ```
