@@ -13,7 +13,7 @@ public class IncomeInvitationsTabTest {
   @Test
   void shouldShowOnlyIncomeInvitations(
       @User(incomeInvitations = 1, outcomeInvitations = 1) TestUser user, LandingPage landingPage) {
-    People.open(user, landingPage)
+    PeopleLogin.open(user, landingPage)
         .clickIncomeInvitationsTab()
         .table()
         .checkPeople(user.incomeInvitations().getFirst().username());
@@ -22,7 +22,7 @@ public class IncomeInvitationsTabTest {
   @Test
   void shouldOfferAcceptAndDeclineForInviter(@User(incomeInvitations = 1) TestUser user,
       LandingPage landingPage) {
-    People.open(user, landingPage)
+    PeopleLogin.open(user, landingPage)
         .clickIncomeInvitationsTab()
         .table()
         .row()
@@ -32,7 +32,7 @@ public class IncomeInvitationsTabTest {
 
   @Test
   void shouldShowEmptyStateWithoutIncomeInvitations(@User TestUser user, LandingPage landingPage) {
-    People.open(user, landingPage)
+    PeopleLogin.open(user, landingPage)
         .clickIncomeInvitationsTab()
         .table()
         .checkNoPeople();

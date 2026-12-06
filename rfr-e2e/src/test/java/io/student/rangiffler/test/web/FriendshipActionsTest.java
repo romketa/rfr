@@ -5,27 +5,28 @@ import io.student.rangiffler.jupiter.annotation.Session;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.jupiter.annotation.WebTest;
 import io.student.rangiffler.page.LandingPage;
-import io.student.rangiffler.page.PeopleMessage;
+import io.student.rangiffler.page.Notification;
 import io.student.rangiffler.page.PeoplePage;
 import io.student.rangiffler.session.UserSession;
+import io.student.rangiffler.test.people.PeopleLogin;
 import org.junit.jupiter.api.Test;
 
 @WebTest
-public class FriendshipTest {
+public class FriendshipActionsTest {
 
   @Test
   void shouldDeliverInvitationToReceiver(LandingPage landingPage,
       @User(firstname = "Alice") TestUser alice,
       @Session @User(firstname = "Bob") UserSession bob) {
     String bobName = bob.user().username();
-    openPeople(alice, landingPage)
+    PeopleLogin.open(alice, landingPage)
         .clickAllPeopleTab()
         .fillSearch(bobName)
         .clickSearch()
         .table()
         .row()
         .clickAdd(bobName)
-        .checkMessage(PeopleMessage.INVITATION_SENT)
+        .checkMessage(Notification.INVITATION_SENT)
         .reload()
         .clickOutcomeInvitationsTab()
         .table()
@@ -42,7 +43,7 @@ public class FriendshipTest {
   void shouldMakeBothFriendsWhenInvitationIsAccepted(LandingPage landingPage,
       @Session @User(incomeInvitations = 1) UserSession bob) {
     TestUser alice = bob.user().incomeInvitations().getFirst();
-    PeoplePage alicePeople = openPeople(alice, landingPage);
+    PeoplePage alicePeople = PeopleLogin.open(alice, landingPage);
     bob.mainPage()
         .sidebar()
         .clickPeople()
@@ -50,7 +51,7 @@ public class FriendshipTest {
         .table()
         .row()
         .clickAccept(alice.username())
-        .checkMessage(PeopleMessage.INVITATION_ACCEPTED)
+        .checkMessage(Notification.INVITATION_ACCEPTED)
         .reload()
         .table()
         .checkPeople(alice.username());
@@ -62,7 +63,7 @@ public class FriendshipTest {
   void shouldRemoveInvitationForBothWhenItIsDeclined(LandingPage landingPage,
       @Session @User(incomeInvitations = 1) UserSession bob) {
     TestUser alice = bob.user().incomeInvitations().getFirst();
-    PeoplePage alicePeople = openPeople(alice, landingPage);
+    PeoplePage alicePeople = PeopleLogin.open(alice, landingPage);
     PeoplePage bobPeople = bob.mainPage()
         .sidebar()
         .clickPeople()
@@ -70,7 +71,7 @@ public class FriendshipTest {
         .table()
         .row()
         .clickDecline(alice.username())
-        .checkMessage(PeopleMessage.INVITATION_DECLINED)
+        .checkMessage(Notification.INVITATION_DECLINED)
         .reload();
     bobPeople.table().checkNoPeople();
     bobPeople.clickIncomeInvitationsTab().table().checkNoPeople();
@@ -82,14 +83,14 @@ public class FriendshipTest {
   void shouldEndFriendshipForBothWhenSenderRemovesFriend(LandingPage landingPage,
       @Session @User(friends = 1) UserSession bob) {
     TestUser alice = bob.user().friends().getFirst();
-    PeoplePage alicePeople = openPeople(alice, landingPage);
+    PeoplePage alicePeople = PeopleLogin.open(alice, landingPage);
     bob.mainPage()
         .sidebar()
         .clickPeople()
         .table()
         .row()
         .clickRemove(alice.username())
-        .checkMessage(PeopleMessage.FRIEND_DELETED)
+        .checkMessage(Notification.FRIEND_DELETED)
         .reload()
         .table()
         .checkNoPeople();
@@ -100,24 +101,14 @@ public class FriendshipTest {
   void shouldEndFriendshipForBothWhenReceiverRemovesFriend(LandingPage landingPage,
       @Session @User(friends = 1) UserSession bob) {
     PeoplePage bobPeople = bob.mainPage().sidebar().clickPeople();
-    openPeople(bob.user().friends().getFirst(), landingPage)
+    PeopleLogin.open(bob.user().friends().getFirst(), landingPage)
         .table()
         .row()
         .clickRemove(bob.user().username())
-        .checkMessage(PeopleMessage.FRIEND_DELETED)
+        .checkMessage(Notification.FRIEND_DELETED)
         .reload()
         .table()
         .checkNoPeople();
     bobPeople.reload().table().checkNoPeople();
-  }
-
-  private static PeoplePage openPeople(TestUser user, LandingPage landingPage) {
-    return landingPage
-        .open()
-        .clickLogin()
-        .fillLoginForm(user.username(), user.password())
-        .clickSignIn()
-        .sidebar()
-        .clickPeople();
   }
 }

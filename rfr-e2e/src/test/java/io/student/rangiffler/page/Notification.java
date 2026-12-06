@@ -1,6 +1,6 @@
 package io.student.rangiffler.page;
 
-public enum PeopleMessage {
+public enum Notification {
 
   INVITATION_SENT("Invitation sent"),
   INVITATION_ACCEPTED("Invitation accepted"),
@@ -10,7 +10,7 @@ public enum PeopleMessage {
 
   private final String text;
 
-  PeopleMessage(String text) {
+  Notification(String text) {
     this.text = text;
   }
 

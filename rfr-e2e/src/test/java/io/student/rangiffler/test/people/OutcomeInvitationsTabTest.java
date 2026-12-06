@@ -13,7 +13,7 @@ public class OutcomeInvitationsTabTest {
   @Test
   void shouldShowOnlyOutcomeInvitations(
       @User(outcomeInvitations = 1, incomeInvitations = 1) TestUser user, LandingPage landingPage) {
-    People.open(user, landingPage)
+    PeopleLogin.open(user, landingPage)
         .clickOutcomeInvitationsTab()
         .table()
         .checkPeople(user.outcomeInvitations().getFirst().username());
@@ -23,7 +23,7 @@ public class OutcomeInvitationsTabTest {
   void shouldOfferWaitingAndCancelForInvitee(@User(outcomeInvitations = 1) TestUser user,
       LandingPage landingPage) {
     String invitee = user.outcomeInvitations().getFirst().username();
-    People.open(user, landingPage)
+    PeopleLogin.open(user, landingPage)
         .clickOutcomeInvitationsTab()
         .table()
         .row()
@@ -33,7 +33,7 @@ public class OutcomeInvitationsTabTest {
 
   @Test
   void shouldShowEmptyStateWithoutOutcomeInvitations(@User TestUser user, LandingPage landingPage) {
-    People.open(user, landingPage)
+    PeopleLogin.open(user, landingPage)
         .clickOutcomeInvitationsTab()
         .table()
         .checkNoPeople();

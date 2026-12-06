@@ -4,8 +4,8 @@ import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.jupiter.annotation.WebTest;
 import io.student.rangiffler.page.LandingPage;
-import io.student.rangiffler.page.PeopleMessage;
-import io.student.rangiffler.page.PeoplePage;
+import io.student.rangiffler.page.Notification;
+import io.student.rangiffler.test.people.PeopleLogin;
 import org.junit.jupiter.api.Test;
 
 @WebTest
@@ -14,7 +14,7 @@ public class FriendsTest {
   @Test
   void shouldShowIncomeInvitationToInvitee(@User(outcomeInvitations = 1) TestUser user,
       LandingPage landingPage) {
-    openPeople(user.outcomeInvitations().getFirst(), landingPage)
+    PeopleLogin.open(user.outcomeInvitations().getFirst(), landingPage)
         .clickIncomeInvitationsTab()
         .table()
         .checkPeople(user.username());
@@ -23,12 +23,12 @@ public class FriendsTest {
   @Test
   void shouldCancelOutcomeInvitation(@User(outcomeInvitations = 1) TestUser user,
       LandingPage landingPage) {
-    openPeople(user, landingPage)
+    PeopleLogin.open(user, landingPage)
         .clickOutcomeInvitationsTab()
         .table()
         .row()
         .clickCancel(user.outcomeInvitations().getFirst().username())
-        .checkMessage(PeopleMessage.INVITATION_CANCELLED)
+        .checkMessage(Notification.INVITATION_CANCELLED)
         .reload()
         .clickOutcomeInvitationsTab()
         .table()
@@ -38,7 +38,7 @@ public class FriendsTest {
   @Test
   void shouldShowOutcomeInvitationToInviter(@User(incomeInvitations = 1) TestUser user,
       LandingPage landingPage) {
-    openPeople(user.incomeInvitations().getFirst(), landingPage)
+    PeopleLogin.open(user.incomeInvitations().getFirst(), landingPage)
         .clickOutcomeInvitationsTab()
         .table()
         .checkPeople(user.username());
@@ -48,24 +48,14 @@ public class FriendsTest {
   void shouldAcceptIncomeInvitation(@User(incomeInvitations = 1) TestUser user,
       LandingPage landingPage) {
     TestUser inviter = user.incomeInvitations().getFirst();
-    openPeople(user, landingPage)
+    PeopleLogin.open(user, landingPage)
         .clickIncomeInvitationsTab()
         .table()
         .row()
         .clickAccept(inviter.username())
-        .checkMessage(PeopleMessage.INVITATION_ACCEPTED)
+        .checkMessage(Notification.INVITATION_ACCEPTED)
         .reload()
         .table()
         .checkPeople(inviter.username());
-  }
-
-  private static PeoplePage openPeople(TestUser user, LandingPage landingPage) {
-    return landingPage
-        .open()
-        .clickLogin()
-        .fillLoginForm(user.username(), user.password())
-        .clickSignIn()
-        .sidebar()
-        .clickPeople();
   }
 }
