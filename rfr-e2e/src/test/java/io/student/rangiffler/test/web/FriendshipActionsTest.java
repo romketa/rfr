@@ -127,6 +127,6 @@ public class FriendshipActionsTest {
     PeopleLogin.open(invitee, landingPage)
         .clickIncomeInvitationsTab()
         .table()
-        .checkNoPeople();
+        .checkPeople(alice.user().username());
   }
 }
