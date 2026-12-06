@@ -111,4 +111,22 @@ public class FriendshipActionsTest {
         .checkNoPeople();
     bobPeople.reload().table().checkNoPeople();
   }
+
+  @Test
+  void shouldRemoveInvitationForReceiverWhenSenderCancelsIt(LandingPage landingPage,
+      @Session @User(outcomeInvitations = 1) UserSession alice) {
+    TestUser invitee = alice.user().outcomeInvitations().getFirst();
+    alice.mainPage()
+        .sidebar()
+        .clickPeople()
+        .clickOutcomeInvitationsTab()
+        .table()
+        .row()
+        .clickCancel(invitee.username())
+        .checkMessage(Notification.INVITATION_CANCELLED);
+    PeopleLogin.open(invitee, landingPage)
+        .clickIncomeInvitationsTab()
+        .table()
+        .checkNoPeople();
+  }
 }
