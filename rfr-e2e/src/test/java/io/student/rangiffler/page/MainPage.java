@@ -71,6 +71,11 @@ public final class MainPage {
     return photoCard;
   }
 
+  @Step("Click Logout")
+  public LandingPage clickLogout() {
+    return header.clickLogout();
+  }
+
   @Step("Click Only my travels")
   public MainPage clickOnlyMyTravels() {
     onlyMyTravelsButton.click();

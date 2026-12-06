@@ -5,7 +5,7 @@ Rangiffler E2E tests: JUnit 6.1.3, Playwright Java 1.63, Allure 3, Spring `JdbcC
 ## Running
 
 ```bash
-./gradlew :rfr-e2e:e2e                                   # UI tests only (packages test.web, test.people and test.travels)
+./gradlew :rfr-e2e:e2e                                   # UI tests only (packages test.web, test.auth, test.people and test.travels)
 ./gradlew :rfr-e2e:test --tests '*RegistrationTest'
 ./gradlew :rfr-e2e:test --tests '*LoginTest'
 ./gradlew :rfr-e2e:allureReport                           # rfr-e2e/build/reports/allure-report/allureReport/index.html
@@ -53,7 +53,7 @@ A single source set `src/test`, package `io.student.rangiffler`:
 | `jupiter` | everything JUnit-related: `annotation` (`@WebTest`, `@User`, `@StaticUser`, `@ProbeTarget`, `@DemoTest`), `extension` (`BrowserOptions`, `BrowserExtension`, `PagesExtension`, `TraceExtension`, `UserExtension`, `UsersQueueExtension`, `SuiteExtension` with its `SuiteRun`, `AllureEnvironmentExtension`, `StandReadinessExtension`, `StandSchemaExtension`, `DemoExtension`), `probe` — EngineTestKit tests of the extensions; their scenarios are `@ProbeTarget` nested classes (`@Nested` plus the tag `engine-kit`, which the `test` task excludes), so they run only inside the probe |
 | `data` | test data and their owners: `TestUser`, `TestProfile`, `UserRecords` (deletes a user from both schemas by username), `TearDown` (runs every release step and throws the first failure); `fixture` — `UserRequest` (builds a fixture from `@User`), `UserFixture` (interface), `SingleUserFixture` and its decorator `UserWithRelationsFixture` (one per non-zero counter, parameterised by `Relation`: `FRIEND`, `INCOME_INVITATION`, `OUTCOME_INVITATION`, which differ by `FriendshipStatus`, direction and the `TestUser.with...` method), `StaticUserFixture` over the JVM-wide `UsersQueue` of pre-created users; `db` — `Databases`, `Jdbc` and immutable objects that own all SQL: single rows (`Row`: `AuthAccount`, `Profile`, `Friendship`), row sets (`Rows`: `Friendships` of a profile, optionally by `FriendshipStatus`), `SchemaHistory` (applied `Migration`s of a schema), `Migration` (also parsed from a `V*.sql` file with the Flyway checksum) and `SchemaDrift` between the two; UUIDs are converted with `UUID_TO_BIN`/`BIN_TO_UUID` in SQL |
 | `util` | stateless static utilities: `DataUtils` — random usernames/passwords |
-| `page` | Page Objects (`LandingPage`, `LoginPage`, `RegisterPage`, `MainPage`, `PeoplePage`, `ProfilePage`); `component` — shared page parts (`Header`, `Sidebar`, `PeopleTable`, `PeopleRow`, `PhotoCard`) |
+| `page` | Page Objects (`LandingPage`, `LoginPage`, `RegisterPage`, `MainPage`, `PeoplePage`, `ProfilePage`); `component` — shared page parts (`HeaderComponent`, `SidebarComponent`, `PeopleTableComponent`, `PeopleRowComponent`, `PhotoCardComponent`) |
 | `test` | tests only: `web` — UI tests of registration, login, profile, friends and My travels, `people` — UI tests of the Friends, Income and Outcome invitations tabs, `travels` — UI tests of My travels on the mock feed, `fake` — `SimpleTest` for checking the Allure setup and `ExtendWithPlacementsTest`, a demo of every place `@ExtendWith` can be declared (see below) |
 
 SQL for fixtures lives in `src/test/resources/sql/<schema>/<name>.sql` and is loaded with `Jdbc.sql("auth/insert_user")`.
