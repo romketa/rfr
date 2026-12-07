@@ -1,6 +1,6 @@
 # rfr-e2e
 
-Rangiffler E2E tests: JUnit 6.1.3, Playwright Java 1.63, Allure 3, Spring `JdbcClient` for fixtures.
+Rangiffler E2E tests: JUnit 6.1.3, Playwright Java 1.65, Allure 3, Spring `JdbcClient` for fixtures.
 
 ## Running
 

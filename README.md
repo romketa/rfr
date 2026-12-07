@@ -52,7 +52,7 @@ rfr/
 - Frontend: React 19, TypeScript 6, Vite 8, Apollo Client 4, Material UI 9, React Router 8
 - Auth: Spring Authorization Server
 - БД: MySQL 8.4
-- E2E: JUnit 6, Playwright Java 1.63, Allure 3
+- E2E: JUnit 6, Playwright Java 1.65, Allure 3
 
 # С чего начать?
 
