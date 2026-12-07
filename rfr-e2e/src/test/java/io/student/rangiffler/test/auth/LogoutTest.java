@@ -24,6 +24,6 @@ public class LogoutTest {
         .sidebar()
         .clickPeople()
         .table()
-        .checkThatPeople(bob.user().username());
+        .checkThatPeople(bob.user().friends().getFirst().username());
   }
 }
