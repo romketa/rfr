@@ -7,7 +7,7 @@ import io.student.rangiffler.session.UserSession;
 import io.student.rangiffler.session.fixture.GuestSessionFixture;
 import io.student.rangiffler.session.fixture.SessionFixture;
 import io.student.rangiffler.session.fixture.UserSessionFixture;
-import org.junit.jupiter.api.extension.AfterEachCallback;
+import org.junit.jupiter.api.extension.AfterTestExecutionCallback;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionConfigurationException;
 import org.junit.jupiter.api.extension.ExtensionContext;
@@ -18,8 +18,8 @@ import org.junit.jupiter.api.extension.ParameterResolver;
 import java.io.IOException;
 import java.lang.reflect.Parameter;
 
-public class SessionExtension implements BeforeEachCallback, AfterEachCallback,
-    ParameterResolver {
+public class SessionExtension implements BeforeEachCallback,
+    AfterTestExecutionCallback, ParameterResolver {
 
   private static final ExtensionContext.Namespace NAMESPACE = ExtensionContext.Namespace.create(
       SessionExtension.class);
@@ -38,7 +38,7 @@ public class SessionExtension implements BeforeEachCallback, AfterEachCallback,
   }
 
   @Override
-  public void afterEach(ExtensionContext context) throws IOException {
+  public void afterTestExecution(ExtensionContext context) throws IOException {
     ExtensionContext.Store store = context.getStore(NAMESPACE);
     for (Parameter parameter : context.getRequiredTestMethod().getParameters()) {
       SessionFixture<?> fixture = store.get(parameter, SessionFixture.class);
@@ -78,7 +78,7 @@ public class SessionExtension implements BeforeEachCallback, AfterEachCallback,
     }
     GuestSessionFixture guest = new GuestSessionFixture(
         com.microsoft.playwright.impl.junit.BrowserExtension.getOrCreateBrowser(context),
-        BrowserOptions.contextOptions(), parameter.getName());
+        BrowserOptions.contextOptions(), parameter.getName(), index + 1);
     return withUser ? new UserSessionFixture(guest, UserExtension.user(context, index)) : guest;
   }
 

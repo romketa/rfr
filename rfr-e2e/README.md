@@ -74,9 +74,13 @@ SQL for fixtures lives in `src/test/resources/sql/<schema>/<name>.sql` and is lo
   Playwright `Page` and resolves page object parameters (`LandingPage landingPage`) from it, so every page and
   component exists once per test and nothing calls `new` on them.
 - `@WebTest` also registers `TraceExtension`: it starts Playwright tracing of the context (screenshots, snapshots,
-  sources) in `beforeEach`; in `afterEach` a failed test gets
-  `build/traces/<test class>/<test method>/trace.zip`, attached to Allure as `trace.zip`, and a passed test drops
-  its trace. Open the file with `./gradlew :rfr-e2e:showTrace -Ptrace=<path>`.
+  sources) in `beforeEach`; in `afterTestExecution` a failed test gets
+  `build/traces/<test class>/<test method>/trace.zip`, attached to Allure as `Playwright trace`, and a passed test
+  drops its trace. Every `@Session` window is traced the same way through `ContextRecorder`: its fixture starts the
+  trace right after it creates the context, before the UI login, and `SessionExtension` saves it in
+  `afterTestExecution` to `build/traces/<test class>/<test method>/<parameter name>/trace.zip`, attached as
+  `Playwright trace (session N)`, where N is the position of the parameter in the test method. Open a file with
+  `./gradlew :rfr-e2e:showTrace -Ptrace=<path>`.
 - `@User` (on a `TestUser` parameter) → `UserExtension` → `UserFixture`: every annotated parameter gets its own random user,
   inserted into `rangiffler-auth` before the test and deleted from both schemas afterwards, including the profile
   `rfr-api` creates on the first login.

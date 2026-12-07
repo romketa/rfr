@@ -15,15 +15,18 @@ public final class GuestSessionFixture implements SessionFixture<GuestSession> {
   private final Browser browser;
   private final Browser.NewContextOptions options;
   private final String name;
+  private final int number;
   private BrowserContext browserContext;
   private ContextRecorder recorder;
   private Page page;
   private GuestSession session;
 
-  public GuestSessionFixture(Browser browser, Browser.NewContextOptions options, String name) {
+  public GuestSessionFixture(Browser browser, Browser.NewContextOptions options, String name,
+      int number) {
     this.browser = browser;
     this.options = options;
     this.name = name;
+    this.number = number;
   }
 
   @Override
@@ -32,7 +35,7 @@ public final class GuestSessionFixture implements SessionFixture<GuestSession> {
       throw new IllegalStateException("Session " + name + " is already created by this fixture");
     }
     browserContext = browser.newContext(options);
-    recorder = new ContextRecorder(browserContext, name);
+    recorder = new ContextRecorder(browserContext, name, number);
     recorder.applyTimeouts();
     recorder.startTrace();
     page = browserContext.newPage();

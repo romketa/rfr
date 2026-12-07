@@ -20,15 +20,21 @@ public final class ContextRecorder {
   private static final Path TRACES = Path.of("build", "traces");
 
   private final BrowserContext browserContext;
-  private final String session;
+  private final String directory;
+  private final String suffix;
 
   public ContextRecorder(BrowserContext browserContext) {
-    this(browserContext, "");
+    this(browserContext, "", "");
   }
 
-  public ContextRecorder(BrowserContext browserContext, String session) {
+  public ContextRecorder(BrowserContext browserContext, String session, int number) {
+    this(browserContext, session, " (session " + number + ")");
+  }
+
+  private ContextRecorder(BrowserContext browserContext, String directory, String suffix) {
     this.browserContext = browserContext;
-    this.session = session;
+    this.directory = directory;
+    this.suffix = suffix;
   }
 
   public void applyTimeouts() {
@@ -43,7 +49,7 @@ public final class ContextRecorder {
 
   public void attachScreenshot(ExtensionContext context, Page page) {
     if (context.getExecutionException().isPresent()) {
-      Allure.attachment(title("Screenshot on failure"), "image/png",
+      Allure.attachment("Screenshot on failure" + suffix, "image/png",
           new ByteArrayInputStream(
               page.screenshot(new Page.ScreenshotOptions().setFullPage(true))),
           AttachmentOptions.withFileExtension("png"));
@@ -60,17 +66,13 @@ public final class ContextRecorder {
     }
     Path trace = TRACES.resolve(context.getRequiredTestClass().getName())
         .resolve(context.getRequiredTestMethod().getName())
-        .resolve(session)
+        .resolve(directory)
         .resolve("trace.zip");
     Files.createDirectories(trace.getParent());
     tracing.stop(new Tracing.StopOptions().setPath(trace));
     try (InputStream content = Files.newInputStream(trace)) {
-      Allure.attachment(title("trace.zip"), "application/zip", content,
+      Allure.attachment("Playwright trace" + suffix, "application/zip", content,
           AttachmentOptions.withFileExtension("zip"));
     }
-  }
-
-  private String title(String artifact) {
-    return session.isEmpty() ? artifact : artifact + " of " + session;
   }
 }

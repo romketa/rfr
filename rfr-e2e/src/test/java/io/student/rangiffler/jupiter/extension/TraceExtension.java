@@ -2,13 +2,13 @@ package io.student.rangiffler.jupiter.extension;
 
 import com.microsoft.playwright.impl.junit.BrowserContextExtension;
 import io.student.rangiffler.session.ContextRecorder;
-import org.junit.jupiter.api.extension.AfterEachCallback;
+import org.junit.jupiter.api.extension.AfterTestExecutionCallback;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
 
 import java.io.IOException;
 
-public class TraceExtension implements BeforeEachCallback, AfterEachCallback {
+public class TraceExtension implements BeforeEachCallback, AfterTestExecutionCallback {
 
   @Override
   public void beforeEach(ExtensionContext context) {
@@ -16,7 +16,7 @@ public class TraceExtension implements BeforeEachCallback, AfterEachCallback {
   }
 
   @Override
-  public void afterEach(ExtensionContext context) throws IOException {
+  public void afterTestExecution(ExtensionContext context) throws IOException {
     recorder(context).stopTrace(context);
   }
 
