@@ -15,7 +15,6 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Optional;
 
 public final class ContextRecorder {
 
@@ -49,8 +48,8 @@ public final class ContextRecorder {
         new Tracing.StartOptions().setScreenshots(true).setSnapshots(true).setSources(true));
   }
 
-  public void attachScreenshot(Optional<Throwable> failure, Page page) {
-    if (failure.isPresent()) {
+  public void attachScreenshot(ExtensionContext context, Page page) {
+    if (context.getExecutionException().isPresent()) {
       Allure.attachment("Screenshot on failure" + suffix, "image/png",
           new ByteArrayInputStream(
               page.screenshot(new Page.ScreenshotOptions().setFullPage(true))),
@@ -58,9 +57,11 @@ public final class ContextRecorder {
     }
   }
 
-  public void stopTrace(ExtensionContext context, Optional<Throwable> failure) {
+  public void stopTrace(ExtensionContext context) {
     Tracing tracing = browserContext.tracing();
-    if (failure.filter(e -> !(e instanceof TestAbortedException)).isEmpty()) {
+    if (context.getExecutionException()
+        .filter(e -> !(e instanceof TestAbortedException))
+        .isEmpty()) {
       tracing.stop();
       return;
     }
