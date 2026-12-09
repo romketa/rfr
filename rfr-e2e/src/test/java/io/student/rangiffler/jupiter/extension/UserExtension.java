@@ -2,9 +2,10 @@ package io.student.rangiffler.jupiter.extension;
 
 import io.student.rangiffler.data.TestProfile;
 import io.student.rangiffler.data.TestUser;
-import io.student.rangiffler.data.UserFixture;
-import io.student.rangiffler.data.UserRequest;
+import io.student.rangiffler.data.fixture.UserFixture;
+import io.student.rangiffler.data.fixture.UserRequest;
 import io.student.rangiffler.jupiter.annotation.User;
+import io.student.rangiffler.session.UserSession;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.extension.ParameterContext;
@@ -15,9 +16,9 @@ import java.lang.reflect.Parameter;
 import java.util.Arrays;
 
 /**
- * Creates a {@link UserFixture} for every {@link TestUser} parameter of the test method annotated
- * with {@link User} before the test and resolves the parameter to its user; the store closes each
- * fixture once the test is over.
+ * Creates a {@link UserFixture} for every {@link TestUser} or {@link UserSession} parameter of the
+ * test method annotated with {@link User} before the test and resolves a {@link TestUser} parameter
+ * to its user; the store closes each fixture once the test is over.
  */
 public class UserExtension implements BeforeEachCallback, ParameterResolver {
 
@@ -28,7 +29,7 @@ public class UserExtension implements BeforeEachCallback, ParameterResolver {
   public void beforeEach(ExtensionContext context) {
     ExtensionContext.Store store = context.getStore(NAMESPACE);
     Arrays.stream(context.getRequiredTestMethod().getParameters())
-        .filter(parameter -> isUserParameter(parameter, context))
+        .filter(parameter -> needsUser(parameter, context))
         .forEach(parameter -> {
           UserFixture fixture = request(parameter.getAnnotation(User.class)).fixture();
           store.put(parameter, fixture);
@@ -39,18 +40,23 @@ public class UserExtension implements BeforeEachCallback, ParameterResolver {
   @Override
   public boolean supportsParameter(ParameterContext parameterContext,
       ExtensionContext extensionContext) {
-    return isUserParameter(parameterContext.getParameter(), extensionContext);
+    return parameterContext.getParameter().getType() == TestUser.class
+        && needsUser(parameterContext.getParameter(), extensionContext);
   }
 
   @Override
   public TestUser resolveParameter(ParameterContext parameterContext,
       ExtensionContext extensionContext) {
-    UserFixture fixture = extensionContext.getStore(NAMESPACE)
-        .get(parameterContext.getParameter(), UserFixture.class);
+    return user(extensionContext, parameterContext.getIndex());
+  }
+
+  public static TestUser user(ExtensionContext context, int parameterIndex) {
+    Parameter parameter = context.getRequiredTestMethod().getParameters()[parameterIndex];
+    UserFixture fixture = context.getStore(NAMESPACE).get(parameter, UserFixture.class);
     if (fixture == null) {
       throw new ParameterResolutionException(
-          "UserFixture for parameter " + parameterContext.getParameter().getName()
-              + " of " + parameterContext.getDeclaringExecutable().getName()
+          "UserFixture for parameter " + parameter.getName()
+              + " of " + parameter.getDeclaringExecutable().getName()
               + " is missing from the store");
     }
     return fixture.user();
@@ -61,9 +67,9 @@ public class UserExtension implements BeforeEachCallback, ParameterResolver {
         user.friends(), user.incomeInvitations(), user.outcomeInvitations());
   }
 
-  private static boolean isUserParameter(Parameter parameter, ExtensionContext context) {
+  private static boolean needsUser(Parameter parameter, ExtensionContext context) {
     return parameter.isAnnotationPresent(User.class)
-        && parameter.getType() == TestUser.class
+        && (parameter.getType() == TestUser.class || parameter.getType() == UserSession.class)
         && context.getTestMethod().filter(parameter.getDeclaringExecutable()::equals).isPresent();
   }
 }

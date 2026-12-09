@@ -21,6 +21,6 @@ public class MyTravelsTest {
         .photo()
         .clickLike(PHOTO)
         .photo()
-        .checkLikes(PHOTO, 1);
+        .checkThatLikes(PHOTO, 1);
   }
 }

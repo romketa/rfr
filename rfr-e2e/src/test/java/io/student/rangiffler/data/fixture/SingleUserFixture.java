@@ -1,5 +1,8 @@
-package io.student.rangiffler.data;
+package io.student.rangiffler.data.fixture;
 
+import io.student.rangiffler.data.TearDown;
+import io.student.rangiffler.data.TestProfile;
+import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.data.db.AuthAccount;
 import io.student.rangiffler.data.db.Profile;
 import io.student.rangiffler.util.DataUtils;

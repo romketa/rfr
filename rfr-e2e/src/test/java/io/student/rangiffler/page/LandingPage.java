@@ -9,6 +9,8 @@ import jakarta.inject.Provider;
 import jakarta.inject.Singleton;
 import io.student.rangiffler.config.Config;
 
+import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+
 @Singleton
 public final class LandingPage {
 
@@ -46,5 +48,12 @@ public final class LandingPage {
   public LoginPage clickLogin() {
     loginButton.click();
     return loginPage.get();
+  }
+
+  @Step("Check that the landing page is shown for a guest")
+  public LandingPage checkThatGuest() {
+    assertThat(loginButton).isVisible();
+    assertThat(registerLink).isVisible();
+    return this;
   }
 }

@@ -18,7 +18,7 @@ public final class BrowserOptions implements OptionsFactory {
         .setContextOptions(contextOptions());
   }
 
-  private static Browser.NewContextOptions contextOptions() {
+  static Browser.NewContextOptions contextOptions() {
     return new Browser.NewContextOptions()
         .setViewportSize(Config.viewportWidth(), Config.viewportHeight())
         .setLocale(Config.browserLocale());

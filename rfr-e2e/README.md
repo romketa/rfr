@@ -1,11 +1,11 @@
 # rfr-e2e
 
-Rangiffler E2E tests: JUnit 6.1.3, Playwright Java 1.63, Allure 3, Spring `JdbcClient` for fixtures.
+Rangiffler E2E tests: JUnit 6.1.3, Playwright Java 1.65, Allure 3, Spring `JdbcClient` for fixtures.
 
 ## Running
 
 ```bash
-./gradlew :rfr-e2e:e2e                                   # UI tests only (packages test.web, test.people and test.travels)
+./gradlew :rfr-e2e:e2e                                   # UI tests only (packages test.web, test.auth, test.people and test.travels)
 ./gradlew :rfr-e2e:test --tests '*RegistrationTest'
 ./gradlew :rfr-e2e:test --tests '*LoginTest'
 ./gradlew :rfr-e2e:allureReport                           # rfr-e2e/build/reports/allure-report/allureReport/index.html
@@ -41,7 +41,7 @@ Gradle passes all `-Drfr.*` properties to the test JVM.
 | `rfr.api.db.url` | `jdbc:mysql://localhost:3306/rangiffler-api?serverTimezone=UTC` |
 | `rfr.db.user` / `rfr.db.password` | `root` / `secret` |
 
-The browser is always Chromium. Parallel execution and extension autodetection (`ServiceLoader`, see `DemoExtension` below) are configured in `src/test/resources/junit-platform.properties`; parallel execution is off by default.
+Parallel execution and extension autodetection (`ServiceLoader`, see `DemoExtension` below) are configured in `src/test/resources/junit-platform.properties`; tests run concurrently on a fixed pool of 3 threads.
 
 ## Architecture
 
@@ -50,11 +50,11 @@ A single source set `src/test`, package `io.student.rangiffler`:
 | Package | Contents |
 |---|---|
 | `config` | `Config` — the single point for reading settings |
-| `jupiter` | everything JUnit-related: `annotation` (`@WebTest`, `@User`, `@StaticUser`, `@ProbeTarget`, `@DemoTest`), `extension` (`BrowserOptions`, `BrowserExtension`, `UserExtension`, `UsersQueueExtension`, `AllureEnvironmentExtension`, `StandReadinessExtension`, `StandSchemaExtension`, `DemoExtension`), `probe` — EngineTestKit tests of the extensions; their scenarios are `@ProbeTarget` nested classes (`@Nested` plus the tag `engine-kit`, which the `test` task excludes), so they run only inside the probe |
-| `data` | test data and their owners: `TestUser`, `TestProfile`, `UserRequest` (builds a fixture from `@User`), `UserFixture` (interface), `SingleUserFixture` and its decorator `UserWithRelationsFixture` (one per non-zero counter, parameterised by `Relation`: `FRIEND`, `INCOME_INVITATION`, `OUTCOME_INVITATION`, which differ by `FriendshipStatus`, direction and the `TestUser.with...` method), `StaticUserFixture` over the JVM-wide `UsersQueue` of pre-created users, `UserRecords` (deletes a user from both schemas by username); `db` — `Databases`, `Jdbc` and immutable objects that own all SQL: single rows (`Row`: `AuthAccount`, `Profile`, `Friendship`), row sets (`Rows`: `Friendships` of a profile, optionally by `FriendshipStatus`), `SchemaHistory` (applied `Migration`s of a schema), `Migration` (also parsed from a `V*.sql` file with the Flyway checksum) and `SchemaDrift` between the two; UUIDs are converted with `UUID_TO_BIN`/`BIN_TO_UUID` in SQL |
+| `jupiter` | everything JUnit-related: `annotation` (`@WebTest`, `@User`, `@StaticUser`, `@ProbeTarget`, `@DemoTest`), `extension` (`BrowserOptions`, `BrowserExtension`, `PagesExtension`, `TraceExtension`, `UserExtension`, `UsersQueueExtension`, `SuiteExtension` with its `SuiteRun`, `AllureEnvironmentExtension`, `StandReadinessExtension`, `StandSchemaExtension`, `DemoExtension`), `probe` — EngineTestKit tests of the extensions; their scenarios are `@ProbeTarget` nested classes (`@Nested` plus the tag `engine-kit`, which the `test` task excludes), so they run only inside the probe |
+| `data` | test data and their owners: `TestUser`, `TestProfile`, `UserRecords` (deletes a user from both schemas by username), `TearDown` (runs every release step and throws the first failure); `fixture` — `UserRequest` (builds a fixture from `@User`), `UserFixture` (interface), `SingleUserFixture` and its decorator `UserWithRelationsFixture` (one per non-zero counter, parameterised by `Relation`: `FRIEND`, `INCOME_INVITATION`, `OUTCOME_INVITATION`, which differ by `FriendshipStatus`, direction and the `TestUser.with...` method), `StaticUserFixture` over the JVM-wide `UsersQueue` of pre-created users; `db` — `Databases`, `Jdbc` and immutable objects that own all SQL: single rows (`Row`: `AuthAccount`, `Profile`, `Friendship`), row sets (`Rows`: `Friendships` of a profile, optionally by `FriendshipStatus`), `SchemaHistory` (applied `Migration`s of a schema), `Migration` (also parsed from a `V*.sql` file with the Flyway checksum) and `SchemaDrift` between the two; UUIDs are converted with `UUID_TO_BIN`/`BIN_TO_UUID` in SQL |
 | `util` | stateless static utilities: `DataUtils` — random usernames/passwords |
-| `page` | Page Objects (`LandingPage`, `LoginPage`, `RegisterPage`, `MyTravelsPage`, `ProfilePage`); `component` — shared page parts (`Header`) |
-| `test` | tests only: `web` — UI tests, `fake` — `SimpleTest` for checking the Allure setup and `ExtendWithPlacementsTest`, a demo of every place `@ExtendWith` can be declared (see below) |
+| `page` | Page Objects (`LandingPage`, `LoginPage`, `RegisterPage`, `MainPage`, `PeoplePage`, `ProfilePage`); `component` — shared page parts (`HeaderComponent`, `SidebarComponent`, `PeopleTableComponent`, `PeopleRowComponent`, `PhotoCardComponent`) |
+| `test` | tests only: `web` — UI tests of registration, login, profile, friends and My travels, `people` — UI tests of the Friends, Income and Outcome invitations tabs, `travels` — UI tests of My travels on the mock feed, `fake` — `SimpleTest` for checking the Allure setup and `ExtendWithPlacementsTest`, a demo of every place `@ExtendWith` can be declared (see below) |
 
 SQL for fixtures lives in `src/test/resources/sql/<schema>/<name>.sql` and is loaded with `Jdbc.sql("auth/insert_user")`.
 
@@ -74,9 +74,15 @@ SQL for fixtures lives in `src/test/resources/sql/<schema>/<name>.sql` and is lo
   Playwright `Page` and resolves page object parameters (`LandingPage landingPage`) from it, so every page and
   component exists once per test and nothing calls `new` on them.
 - `@WebTest` also registers `TraceExtension`: it starts Playwright tracing of the context (screenshots, snapshots,
-  sources) in `beforeEach`; in `afterEach` a failed test gets
-  `build/traces/<test class>/<test method>/trace.zip`, attached to Allure as `trace.zip`, and a passed test drops
-  its trace. Open the file with `./gradlew :rfr-e2e:showTrace -Ptrace=<path>`.
+  sources) in `beforeEach`; in `afterTestExecution` a failed test gets
+  `build/traces/<test class>/<test method>/trace.zip`, attached to Allure as `Playwright trace`, and a passed test
+  drops its trace. Every `@Session` window is traced the same way through `ContextRecorder`: its fixture starts the
+  trace right after it creates the context, before the UI login, and `SessionExtension` saves it in
+  `afterTestExecution` to `build/traces/<test class>/<test method>/<parameter name>/trace.zip`, attached as
+  `Playwright trace (session N)`, where N is the position of the parameter in the test method. A session
+  that fails to open or to log in leaves no trace in the report, because JUnit skips `afterTestExecution` for a test
+  that never started. Open a file with
+  `./gradlew :rfr-e2e:showTrace -Ptrace=<path>`.
 - `@User` (on a `TestUser` parameter) → `UserExtension` → `UserFixture`: every annotated parameter gets its own random user,
   inserted into `rangiffler-auth` before the test and deleted from both schemas afterwards, including the profile
   `rfr-api` creates on the first login.

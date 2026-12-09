@@ -4,12 +4,12 @@ import io.student.rangiffler.data.TestUser;
 import io.student.rangiffler.page.LandingPage;
 import io.student.rangiffler.page.PeoplePage;
 
-final class People {
+public final class PeopleLogin {
 
-  private People() {
+  private PeopleLogin() {
   }
 
-  static PeoplePage open(TestUser user, LandingPage landingPage) {
+  public static PeoplePage open(TestUser user, LandingPage landingPage) {
     return landingPage
         .open()
         .clickLogin()
