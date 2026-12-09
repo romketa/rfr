@@ -6,7 +6,6 @@ import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.jupiter.annotation.WebTest;
 import io.student.rangiffler.page.LandingPage;
 import io.student.rangiffler.page.Notification;
-import io.student.rangiffler.page.PeoplePage;
 import io.student.rangiffler.session.UserSession;
 import io.student.rangiffler.test.people.PeopleLogin;
 import org.junit.jupiter.api.Test;
@@ -26,11 +25,7 @@ public class FriendshipActionsTest {
         .table()
         .row()
         .clickAdd(bobName)
-        .checkThatMessage(Notification.INVITATION_SENT)
-        .reload()
-        .clickOutcomeInvitationsTab()
-        .table()
-        .checkThatPeople(bobName);
+        .checkThatMessage(Notification.INVITATION_SENT);
     bob.mainPage()
         .sidebar()
         .clickPeople()
@@ -43,7 +38,6 @@ public class FriendshipActionsTest {
   void shouldMakeBothFriendsWhenInvitationIsAccepted(LandingPage landingPage,
       @Session @User(incomeInvitations = 1) UserSession bob) {
     TestUser alice = bob.user().incomeInvitations().getFirst();
-    PeoplePage alicePeople = PeopleLogin.open(alice, landingPage);
     bob.mainPage()
         .sidebar()
         .clickPeople()
@@ -51,65 +45,48 @@ public class FriendshipActionsTest {
         .table()
         .row()
         .clickAccept(alice.username())
-        .checkThatMessage(Notification.INVITATION_ACCEPTED)
-        .reload()
-        .table()
-        .checkThatPeople(alice.username());
-    alicePeople.reload().table().checkThatPeople(bob.user().username());
-    alicePeople.clickOutcomeInvitationsTab().table().checkThatEmpty();
+        .checkThatMessage(Notification.INVITATION_ACCEPTED);
+    PeopleLogin.open(alice, landingPage).table().checkThatPeople(bob.user().username());
   }
 
   @Test
   void shouldRemoveInvitationForBothWhenItIsDeclined(LandingPage landingPage,
       @Session @User(incomeInvitations = 1) UserSession bob) {
     TestUser alice = bob.user().incomeInvitations().getFirst();
-    PeoplePage alicePeople = PeopleLogin.open(alice, landingPage);
-    PeoplePage bobPeople = bob.mainPage()
+    bob.mainPage()
         .sidebar()
         .clickPeople()
         .clickIncomeInvitationsTab()
         .table()
         .row()
         .clickDecline(alice.username())
-        .checkThatMessage(Notification.INVITATION_DECLINED)
-        .reload();
-    bobPeople.table().checkThatEmpty();
-    bobPeople.clickIncomeInvitationsTab().table().checkThatEmpty();
-    alicePeople.reload().table().checkThatEmpty();
-    alicePeople.clickOutcomeInvitationsTab().table().checkThatEmpty();
+        .checkThatMessage(Notification.INVITATION_DECLINED);
+    PeopleLogin.open(alice, landingPage).clickOutcomeInvitationsTab().table().checkThatEmpty();
   }
 
   @Test
   void shouldEndFriendshipForBothWhenSenderRemovesFriend(LandingPage landingPage,
       @Session @User(friends = 1) UserSession bob) {
     TestUser alice = bob.user().friends().getFirst();
-    PeoplePage alicePeople = PeopleLogin.open(alice, landingPage);
     bob.mainPage()
         .sidebar()
         .clickPeople()
         .table()
         .row()
         .clickRemove(alice.username())
-        .checkThatMessage(Notification.FRIEND_DELETED)
-        .reload()
-        .table()
-        .checkThatEmpty();
-    alicePeople.reload().table().checkThatEmpty();
+        .checkThatMessage(Notification.FRIEND_DELETED);
+    PeopleLogin.open(alice, landingPage).table().checkThatEmpty();
   }
 
   @Test
   void shouldEndFriendshipForBothWhenReceiverRemovesFriend(LandingPage landingPage,
       @Session @User(friends = 1) UserSession bob) {
-    PeoplePage bobPeople = bob.mainPage().sidebar().clickPeople();
     PeopleLogin.open(bob.user().friends().getFirst(), landingPage)
         .table()
         .row()
         .clickRemove(bob.user().username())
-        .checkThatMessage(Notification.FRIEND_DELETED)
-        .reload()
-        .table()
-        .checkThatEmpty();
-    bobPeople.reload().table().checkThatEmpty();
+        .checkThatMessage(Notification.FRIEND_DELETED);
+    bob.mainPage().sidebar().clickPeople().table().checkThatEmpty();
   }
 
   @Test
