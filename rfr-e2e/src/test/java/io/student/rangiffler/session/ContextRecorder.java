@@ -12,8 +12,10 @@ import org.opentest4j.TestAbortedException;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Optional;
 
 public final class ContextRecorder {
 
@@ -47,8 +49,8 @@ public final class ContextRecorder {
         new Tracing.StartOptions().setScreenshots(true).setSnapshots(true).setSources(true));
   }
 
-  public void attachScreenshot(ExtensionContext context, Page page) {
-    if (context.getExecutionException().isPresent()) {
+  public void attachScreenshot(Optional<Throwable> failure, Page page) {
+    if (failure.isPresent()) {
       Allure.attachment("Screenshot on failure" + suffix, "image/png",
           new ByteArrayInputStream(
               page.screenshot(new Page.ScreenshotOptions().setFullPage(true))),
@@ -56,11 +58,9 @@ public final class ContextRecorder {
     }
   }
 
-  public void stopTrace(ExtensionContext context) throws IOException {
+  public void stopTrace(ExtensionContext context, Optional<Throwable> failure) {
     Tracing tracing = browserContext.tracing();
-    if (context.getExecutionException()
-        .filter(e -> !(e instanceof TestAbortedException))
-        .isEmpty()) {
+    if (failure.filter(e -> !(e instanceof TestAbortedException)).isEmpty()) {
       tracing.stop();
       return;
     }
@@ -68,11 +68,15 @@ public final class ContextRecorder {
         .resolve(context.getRequiredTestMethod().getName())
         .resolve(directory)
         .resolve("trace.zip");
-    Files.createDirectories(trace.getParent());
-    tracing.stop(new Tracing.StopOptions().setPath(trace));
-    try (InputStream content = Files.newInputStream(trace)) {
-      Allure.attachment("Playwright trace" + suffix, "application/zip", content,
-          AttachmentOptions.withFileExtension("zip"));
+    try {
+      Files.createDirectories(trace.getParent());
+      tracing.stop(new Tracing.StopOptions().setPath(trace));
+      try (InputStream content = Files.newInputStream(trace)) {
+        Allure.attachment("Playwright trace" + suffix, "application/zip", content,
+            AttachmentOptions.withFileExtension("zip"));
+      }
+    } catch (IOException e) {
+      throw new UncheckedIOException("Trace " + trace + " is not saved", e);
     }
   }
 }

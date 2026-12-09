@@ -1,5 +1,6 @@
 package io.student.rangiffler.jupiter.extension;
 
+import io.student.rangiffler.data.TearDown;
 import io.student.rangiffler.jupiter.annotation.Session;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.session.GuestSession;
@@ -15,8 +16,8 @@ import org.junit.jupiter.api.extension.ParameterContext;
 import org.junit.jupiter.api.extension.ParameterResolutionException;
 import org.junit.jupiter.api.extension.ParameterResolver;
 
-import java.io.IOException;
 import java.lang.reflect.Parameter;
+import java.util.Optional;
 
 public class SessionExtension implements BeforeEachCallback,
     AfterTestExecutionCallback, ParameterResolver {
@@ -32,20 +33,23 @@ public class SessionExtension implements BeforeEachCallback,
       if (isSessionParameter(parameters[index], context)) {
         SessionFixture<?> fixture = fixture(parameters[index], index, context);
         store.put(parameters[index], fixture);
-        fixture.create();
+        try {
+          fixture.create();
+        } catch (Throwable failure) {
+          try {
+            report(context, Optional.of(failure));
+          } catch (RuntimeException unreported) {
+            failure.addSuppressed(unreported);
+          }
+          throw failure;
+        }
       }
     }
   }
 
   @Override
-  public void afterTestExecution(ExtensionContext context) throws IOException {
-    ExtensionContext.Store store = context.getStore(NAMESPACE);
-    for (Parameter parameter : context.getRequiredTestMethod().getParameters()) {
-      SessionFixture<?> fixture = store.get(parameter, SessionFixture.class);
-      if (fixture != null) {
-        fixture.report(context);
-      }
-    }
+  public void afterTestExecution(ExtensionContext context) {
+    report(context, context.getExecutionException());
   }
 
   @Override
@@ -68,10 +72,22 @@ public class SessionExtension implements BeforeEachCallback,
     return fixture.session();
   }
 
+  private static void report(ExtensionContext context, Optional<Throwable> failure) {
+    ExtensionContext.Store store = context.getStore(NAMESPACE);
+    TearDown reports = new TearDown();
+    for (Parameter parameter : context.getRequiredTestMethod().getParameters()) {
+      SessionFixture<?> fixture = store.get(parameter, SessionFixture.class);
+      if (fixture != null) {
+        reports.with(() -> fixture.report(context, failure));
+      }
+    }
+    reports.run();
+  }
+
   private static SessionFixture<?> fixture(Parameter parameter, int index,
       ExtensionContext context) {
     boolean withUser = parameter.isAnnotationPresent(User.class);
-    if (withUser != (parameter.getType() == UserSession.class)) {
+    if (parameter.getType() != (withUser ? UserSession.class : GuestSession.class)) {
       throw new ExtensionConfigurationException(
           "Parameter " + parameter.getName() + " of " + parameter.getDeclaringExecutable().getName()
               + " must be either @Session @User UserSession or @Session GuestSession");
@@ -84,7 +100,6 @@ public class SessionExtension implements BeforeEachCallback,
 
   private static boolean isSessionParameter(Parameter parameter, ExtensionContext context) {
     return parameter.isAnnotationPresent(Session.class)
-        && (parameter.getType() == UserSession.class || parameter.getType() == GuestSession.class)
         && context.getTestMethod().filter(parameter.getDeclaringExecutable()::equals).isPresent();
   }
 }

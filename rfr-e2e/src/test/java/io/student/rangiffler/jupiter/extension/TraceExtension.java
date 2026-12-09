@@ -6,8 +6,6 @@ import org.junit.jupiter.api.extension.AfterTestExecutionCallback;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
 
-import java.io.IOException;
-
 public class TraceExtension implements BeforeEachCallback, AfterTestExecutionCallback {
 
   @Override
@@ -16,8 +14,8 @@ public class TraceExtension implements BeforeEachCallback, AfterTestExecutionCal
   }
 
   @Override
-  public void afterTestExecution(ExtensionContext context) throws IOException {
-    recorder(context).stopTrace(context);
+  public void afterTestExecution(ExtensionContext context) {
+    recorder(context).stopTrace(context, context.getExecutionException());
   }
 
   private static ContextRecorder recorder(ExtensionContext context) {

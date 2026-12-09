@@ -8,7 +8,7 @@ import io.student.rangiffler.session.ContextRecorder;
 import io.student.rangiffler.session.GuestSession;
 import org.junit.jupiter.api.extension.ExtensionContext;
 
-import java.io.IOException;
+import java.util.Optional;
 
 public final class GuestSessionFixture implements SessionFixture<GuestSession> {
 
@@ -52,10 +52,10 @@ public final class GuestSessionFixture implements SessionFixture<GuestSession> {
   }
 
   @Override
-  public void report(ExtensionContext context) throws IOException {
+  public void report(ExtensionContext context, Optional<Throwable> failure) {
     if (page != null) {
-      recorder.attachScreenshot(context, page);
-      recorder.stopTrace(context);
+      recorder.attachScreenshot(failure, page);
+      recorder.stopTrace(context, failure);
     }
   }
 

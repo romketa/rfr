@@ -33,8 +33,8 @@
   page into `page`: `PagesExtension` resolves every parameter from that package, so two extensions would claim it.
 - Timeouts, tracing and the failure screenshot of any `BrowserContext` go through `ContextRecorder`, for the main
   window and for sessions alike; do not configure or record a context anywhere else.
-- `rfr-e2e/build.gradle` compiles with `-parameters`: the trace directory and the Allure attachments of a session are
-  named after its test parameter.
+- `rfr-e2e/build.gradle` compiles with `-parameters`: the trace directory of a session is named after its test
+  parameter, while its Allure attachments carry the position of the parameter (`Playwright trace (session N)`).
 - An implementation of `SuiteExtension` is registered only globally: its class name goes into
   `src/test/resources/META-INF/services/org.junit.jupiter.api.extension.Extension` (autodetection is on in
   `junit-platform.properties`). Never register it with `@ExtendWith` or `@RegisterExtension` (the only exception is a

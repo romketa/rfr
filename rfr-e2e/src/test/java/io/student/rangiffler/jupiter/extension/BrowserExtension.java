@@ -22,7 +22,8 @@ public class BrowserExtension implements BeforeEachCallback, AfterEachCallback {
 
   @Override
   public void afterEach(ExtensionContext context) {
-    recorder(context).attachScreenshot(context, PageExtension.getOrCreatePage(context));
+    recorder(context).attachScreenshot(context.getExecutionException(),
+        PageExtension.getOrCreatePage(context));
   }
 
   private static ContextRecorder recorder(ExtensionContext context) {

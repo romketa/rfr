@@ -165,8 +165,8 @@ class SessionExtensionTest {
   }
 
   @Test
-  void shouldNotSupportParameterOfOtherType() {
-    assertNotSupported(run(WrongTypeScenario.class));
+  void shouldRejectSessionOfOtherType() {
+    assertRejected(run(WrongTypeScenario.class));
   }
 
   @Test

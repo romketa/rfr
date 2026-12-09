@@ -5,7 +5,7 @@ import io.student.rangiffler.session.GuestSession;
 import io.student.rangiffler.session.UserSession;
 import org.junit.jupiter.api.extension.ExtensionContext;
 
-import java.io.IOException;
+import java.util.Optional;
 
 public final class UserSessionFixture implements SessionFixture<UserSession> {
 
@@ -34,8 +34,8 @@ public final class UserSessionFixture implements SessionFixture<UserSession> {
   }
 
   @Override
-  public void report(ExtensionContext context) throws IOException {
-    guest.report(context);
+  public void report(ExtensionContext context, Optional<Throwable> failure) {
+    guest.report(context, failure);
   }
 
   @Override

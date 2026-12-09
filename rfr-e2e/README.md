@@ -79,7 +79,9 @@ SQL for fixtures lives in `src/test/resources/sql/<schema>/<name>.sql` and is lo
   drops its trace. Every `@Session` window is traced the same way through `ContextRecorder`: its fixture starts the
   trace right after it creates the context, before the UI login, and `SessionExtension` saves it in
   `afterTestExecution` to `build/traces/<test class>/<test method>/<parameter name>/trace.zip`, attached as
-  `Playwright trace (session N)`, where N is the position of the parameter in the test method. Open a file with
+  `Playwright trace (session N)`, where N is the position of the parameter in the test method. When a
+  session fails to open or to log in, `SessionExtension` saves the traces of the sessions created so far right in
+  `beforeEach`, because JUnit skips `afterTestExecution` for a test that never started. Open a file with
   `./gradlew :rfr-e2e:showTrace -Ptrace=<path>`.
 - `@User` (on a `TestUser` parameter) → `UserExtension` → `UserFixture`: every annotated parameter gets its own random user,
   inserted into `rangiffler-auth` before the test and deleted from both schemas afterwards, including the profile
