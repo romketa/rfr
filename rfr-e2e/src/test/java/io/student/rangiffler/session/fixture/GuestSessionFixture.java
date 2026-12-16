@@ -8,6 +8,8 @@ import io.student.rangiffler.session.ContextRecorder;
 import io.student.rangiffler.session.GuestSession;
 import org.junit.jupiter.api.extension.ExtensionContext;
 
+import java.util.Optional;
+
 public final class GuestSessionFixture implements SessionFixture<GuestSession> {
 
   private final Browser browser;
@@ -50,10 +52,10 @@ public final class GuestSessionFixture implements SessionFixture<GuestSession> {
   }
 
   @Override
-  public void report(ExtensionContext context) {
+  public void report(ExtensionContext context, Optional<Throwable> failure) {
     if (page != null) {
-      recorder.attachScreenshot(context, page);
-      recorder.stopTrace(context);
+      recorder.attachScreenshot(failure, page);
+      recorder.stopTrace(context, failure);
     }
   }
 

@@ -17,6 +17,7 @@ import org.junit.jupiter.api.extension.ParameterResolutionException;
 import org.junit.jupiter.api.extension.ParameterResolver;
 
 import java.lang.reflect.Parameter;
+import java.util.Optional;
 
 public class SessionExtension implements BeforeEachCallback,
     AfterTestExecutionCallback, ParameterResolver {
@@ -32,22 +33,23 @@ public class SessionExtension implements BeforeEachCallback,
       if (isSessionParameter(parameters[index], context)) {
         SessionFixture<?> fixture = fixture(parameters[index], index, context);
         store.put(parameters[index], fixture);
-        fixture.create();
+        try {
+          fixture.create();
+        } catch (Throwable failure) {
+          try {
+            report(context, Optional.of(failure));
+          } catch (RuntimeException unreported) {
+            failure.addSuppressed(unreported);
+          }
+          throw failure;
+        }
       }
     }
   }
 
   @Override
   public void afterTestExecution(ExtensionContext context) {
-    ExtensionContext.Store store = context.getStore(NAMESPACE);
-    TearDown reports = new TearDown();
-    for (Parameter parameter : context.getRequiredTestMethod().getParameters()) {
-      SessionFixture<?> fixture = store.get(parameter, SessionFixture.class);
-      if (fixture != null) {
-        reports.with(() -> fixture.report(context));
-      }
-    }
-    reports.run();
+    report(context, context.getExecutionException());
   }
 
   @Override
@@ -68,6 +70,18 @@ public class SessionExtension implements BeforeEachCallback,
               + " is missing from the store");
     }
     return fixture.session();
+  }
+
+  private static void report(ExtensionContext context, Optional<Throwable> failure) {
+    ExtensionContext.Store store = context.getStore(NAMESPACE);
+    TearDown reports = new TearDown();
+    for (Parameter parameter : context.getRequiredTestMethod().getParameters()) {
+      SessionFixture<?> fixture = store.get(parameter, SessionFixture.class);
+      if (fixture != null) {
+        reports.with(() -> fixture.report(context, failure));
+      }
+    }
+    reports.run();
   }
 
   private static SessionFixture<?> fixture(Parameter parameter, int index,

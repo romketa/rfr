@@ -15,7 +15,7 @@ public class TraceExtension implements BeforeEachCallback, AfterTestExecutionCal
 
   @Override
   public void afterTestExecution(ExtensionContext context) {
-    recorder(context).stopTrace(context);
+    recorder(context).stopTrace(context, context.getExecutionException());
   }
 
   private static ContextRecorder recorder(ExtensionContext context) {
