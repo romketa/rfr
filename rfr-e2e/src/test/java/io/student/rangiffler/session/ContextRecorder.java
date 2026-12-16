@@ -7,6 +7,7 @@ import io.qameta.allure.Allure;
 import io.qameta.allure.AttachmentOptions;
 import io.student.rangiffler.config.Config;
 import org.junit.jupiter.api.extension.ExtensionContext;
+import org.junit.platform.engine.UniqueId;
 import org.opentest4j.TestAbortedException;
 
 import java.io.ByteArrayInputStream;
@@ -66,6 +67,7 @@ public final class ContextRecorder {
     }
     Path trace = TRACES.resolve(context.getRequiredTestClass().getName())
         .resolve(context.getRequiredTestMethod().getName())
+        .resolve(invocation(context))
         .resolve(directory)
         .resolve("trace.zip");
     try {
@@ -78,5 +80,12 @@ public final class ContextRecorder {
     } catch (IOException e) {
       throw new UncheckedIOException("Trace " + trace + " is not saved", e);
     }
+  }
+
+  private static String invocation(ExtensionContext context) {
+    UniqueId.Segment segment = UniqueId.parse(context.getUniqueId()).getLastSegment();
+    return segment.getType().equals("test-template-invocation")
+        ? "invocation-" + segment.getValue().substring(1)
+        : "";
   }
 }
