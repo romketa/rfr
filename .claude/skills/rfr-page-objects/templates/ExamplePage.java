@@ -56,7 +56,7 @@ public final class ExamplePage {
   }
 
   @Step("Check that name {name} is shown")
-  public ExamplePage checkName(String name) {
+  public ExamplePage checkThatName(String name) {
     assertThat(nameInput).hasValue(name);
     return this;
   }

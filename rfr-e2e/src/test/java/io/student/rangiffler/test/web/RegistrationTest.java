@@ -22,12 +22,12 @@ public class RegistrationTest {
         .clickRegister()
         .fillRegistrationForm(username, password)
         .clickSignUp()
-        .checkSuccessMessage()
+        .checkThatSuccessMessage()
         .clickSignIn()
         .clickLogin()
         .fillLoginForm(username, password)
         .clickSignIn()
-        .checkAuthorized();
+        .checkThatAuthorized();
   }
 
   /**

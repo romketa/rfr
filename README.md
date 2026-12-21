@@ -52,7 +52,7 @@ rfr/
 - Frontend: React 19, TypeScript 6, Vite 8, Apollo Client 4, Material UI 9, React Router 8
 - Auth: Spring Authorization Server
 - БД: MySQL 8.4
-- E2E: JUnit 6, Playwright Java 1.63, Allure 3
+- E2E: JUnit 6, Playwright Java 1.65, Allure 3
 
 # С чего начать?
 
@@ -132,7 +132,7 @@ Mock контроллеры в rfr-api будут возвращать стат�
 Тестам нужен весь стенд из шагов 1-4 (MySQL, rfr-auth, rfr-api, фронт):
 
 ```bash
-./gradlew :rfr-e2e:e2e                          # UI-тесты (пакеты io.student.rangiffler.test.web, test.people и test.travels)
+./gradlew :rfr-e2e:e2e                          # UI-тесты (пакеты io.student.rangiffler.test.web, test.auth, test.people и test.travels)
 ./gradlew :rfr-e2e:e2e --tests '*ProfileTest'   # один класс
 ./gradlew :rfr-e2e:allureServe                  # Allure-отчет в браузере
 ```

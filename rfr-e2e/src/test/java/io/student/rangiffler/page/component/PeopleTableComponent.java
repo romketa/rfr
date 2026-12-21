@@ -10,34 +10,34 @@ import jakarta.inject.Singleton;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
 @Singleton
-public final class PeopleTable {
+public final class PeopleTableComponent {
 
-  private final PeopleRow row;
+  private final PeopleRowComponent row;
   private final Locator rows;
   private final Locator emptyMessage;
 
   @Inject
-  public PeopleTable(Page page, PeopleRow row) {
+  public PeopleTableComponent(Page page, PeopleRowComponent row) {
     this.row = row;
     this.rows = row.rows();
     this.emptyMessage = page.getByRole(AriaRole.TABPANEL).getByText("There are no users yet");
   }
 
-  public PeopleRow row() {
+  public PeopleRowComponent row() {
     return row;
   }
 
   @Step("Check that the table shows exactly {usernames}")
-  public PeopleTable checkPeople(String... usernames) {
+  public PeopleTableComponent checkThatPeople(String... usernames) {
     assertThat(rows).hasCount(usernames.length);
     for (String username : usernames) {
-      row.checkShown(username);
+      row.checkThatShown(username);
     }
     return this;
   }
 
   @Step("Check that the table is empty")
-  public PeopleTable checkNoPeople() {
+  public PeopleTableComponent checkThatEmpty() {
     assertThat(rows).hasCount(0);
     assertThat(emptyMessage).isVisible();
     return this;

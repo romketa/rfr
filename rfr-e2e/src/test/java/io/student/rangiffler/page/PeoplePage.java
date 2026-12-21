@@ -7,8 +7,8 @@ import io.qameta.allure.Step;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import io.student.rangiffler.config.Config;
-import io.student.rangiffler.page.component.Header;
-import io.student.rangiffler.page.component.PeopleTable;
+import io.student.rangiffler.page.component.HeaderComponent;
+import io.student.rangiffler.page.component.PeopleTableComponent;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
@@ -18,8 +18,8 @@ public final class PeoplePage {
   public static final String URL = Config.frontUrl() + "/people";
 
   private final Page page;
-  private final Header header;
-  private final PeopleTable table;
+  private final HeaderComponent header;
+  private final PeopleTableComponent table;
   private final Locator allPeopleTab;
   private final Locator incomeInvitationsTab;
   private final Locator outcomeInvitationsTab;
@@ -28,7 +28,7 @@ public final class PeoplePage {
   private final Locator snackbar;
 
   @Inject
-  public PeoplePage(Page page, Header header, PeopleTable table) {
+  public PeoplePage(Page page, HeaderComponent header, PeopleTableComponent table) {
     this.page = page;
     this.header = header;
     this.table = table;
@@ -57,11 +57,11 @@ public final class PeoplePage {
     return this;
   }
 
-  public Header header() {
+  public HeaderComponent header() {
     return header;
   }
 
-  public PeopleTable table() {
+  public PeopleTableComponent table() {
     return table;
   }
 
@@ -96,8 +96,8 @@ public final class PeoplePage {
   }
 
   @Step("Check that message '{message}' is shown")
-  public PeoplePage checkMessage(String message) {
-    assertThat(snackbar).hasText(message);
+  public PeoplePage checkThatMessage(Notification message) {
+    assertThat(snackbar).hasText(message.toString());
     return this;
   }
 }

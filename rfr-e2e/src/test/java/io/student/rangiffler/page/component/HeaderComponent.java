@@ -16,7 +16,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
  * Application bar shown on every private page: logo link, profile avatar and logout.
  */
 @Singleton
-public final class Header {
+public final class HeaderComponent {
 
   private final Provider<LandingPage> landingPage;
   private final Provider<ProfilePage> profilePage;
@@ -24,7 +24,7 @@ public final class Header {
   private final Locator profileLink;
 
   @Inject
-  public Header(Page page, Provider<LandingPage> landingPage,
+  public HeaderComponent(Page page, Provider<LandingPage> landingPage,
       Provider<ProfilePage> profilePage) {
     this.landingPage = landingPage;
     this.profilePage = profilePage;
@@ -47,7 +47,7 @@ public final class Header {
   }
 
   @Step("Check that header is shown for an authorized user")
-  public Header checkAuthorized() {
+  public HeaderComponent checkThatAuthorized() {
     assertThat(logoutButton).isVisible();
     assertThat(profileLink).isVisible();
     return this;

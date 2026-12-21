@@ -107,25 +107,25 @@ public final class ProfilePage {
   }
 
   @Step("Check that the profile is saved")
-  public ProfilePage checkSuccessMessage() {
-    assertThat(snackbar).hasText("Your profile is successfully updated");
+  public ProfilePage checkThatSuccessMessage() {
+    assertThat(snackbar).hasText(ProfileMessage.UPDATED.toString());
     return this;
   }
 
   @Step("Check that first name is '{firstname}'")
-  public ProfilePage checkFirstname(String firstname) {
+  public ProfilePage checkThatFirstname(String firstname) {
     assertThat(firstnameInput).hasValue(firstname);
     return this;
   }
 
   @Step("Check that surname is '{surname}'")
-  public ProfilePage checkSurname(String surname) {
+  public ProfilePage checkThatSurname(String surname) {
     assertThat(surnameInput).hasValue(surname);
     return this;
   }
 
   @Step("Check that location is {country}")
-  public ProfilePage checkLocation(String country) {
+  public ProfilePage checkThatLocation(String country) {
     assertThat(locationSelect).hasText(country);
     return this;
   }
@@ -135,13 +135,13 @@ public final class ProfilePage {
    * return exactly the data URL of the uploaded file.
    */
   @Step("Check that avatar is {image}")
-  public ProfilePage checkAvatar(Path image) {
+  public ProfilePage checkThatAvatar(Path image) {
     assertThat(avatarImage).hasAttribute("src", dataUrl(image));
     return this;
   }
 
   @Step("Check that avatar is not set")
-  public ProfilePage checkNoAvatar() {
+  public ProfilePage checkThatNoAvatar() {
     assertThat(avatarImage).hasCount(0);
     return this;
   }

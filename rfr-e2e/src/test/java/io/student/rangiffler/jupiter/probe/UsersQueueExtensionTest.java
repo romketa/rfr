@@ -1,7 +1,7 @@
 package io.student.rangiffler.jupiter.probe;
 
 import io.student.rangiffler.data.TestUser;
-import io.student.rangiffler.data.UsersQueue;
+import io.student.rangiffler.data.fixture.UsersQueue;
 import io.student.rangiffler.jupiter.annotation.ProbeTarget;
 import io.student.rangiffler.jupiter.annotation.StaticUser;
 import org.junit.jupiter.api.Test;

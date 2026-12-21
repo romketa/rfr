@@ -16,6 +16,6 @@ public class LoginTest {
         .clickLogin()
         .fillLoginForm(user.username(), user.password())
         .clickSignIn()
-        .checkAuthorized();
+        .checkThatAuthorized();
   }
 }

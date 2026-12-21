@@ -65,8 +65,8 @@ public final class RegisterPage {
   }
 
   @Step("Check that registration succeeded")
-  public RegisterPage checkSuccessMessage() {
-    assertThat(successMessage).hasText("Congratulations! You've registered!");
+  public RegisterPage checkThatSuccessMessage() {
+    assertThat(successMessage).hasText(RegisterMessage.REGISTERED.toString());
     return this;
   }
 }
